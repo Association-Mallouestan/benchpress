@@ -1,0 +1,120 @@
+doctype html
+html(lang="zxx")
+  head
+    meta(charset="utf-8")
+    title Le Mallouestan - #{title}
+    meta(name="generator" content="Eleventy")
+    // Meta For No Index
+    meta(name="robots" content="noindex, Nofollow, Noimageindex")
+
+    // mobile responsive meta
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    meta(name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1")
+
+    // Slick Carousel
+    link(rel="stylesheet" href="/assets/vendor/slick/slick.css")
+    link(rel="stylesheet" href="/assets/vendor/slick/slick-theme.css")
+    // Font Awesome
+    link(rel="stylesheet" href="/assets/vendor/font-awesome/css/font-awesome.min.css")
+    // Bootstrap
+    link(rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css")
+    // Stylesheets
+    link(href="/assets/css/style.css" rel="stylesheet")
+
+    // Favicon
+    link(rel="shortcut icon" href="/assets/images/favIcon.png" type="image/x-icon")
+    link(rel="icon" href="/assets/images/favIcon.png" type="image/x-icon")
+
+  body
+    block navbar
+      nav.navbar.navbar-expand-lg.site-navigation
+        .container
+          a.navbar-brand(href="/")
+            img(src=nav.navLogo alt="nav-logo")
+          button.navbar-toggler.collapsed(type="button" data-toggle="collapse" data-target="#sitenavbar")
+            span.icon-bar
+            span.icon-bar
+            span.icon-bar
+
+          #sitenavbar.collapse.navbar-collapse
+            ul.navbar-nav.ml-auto.main-nav
+              each navLink in nav.navLinks
+                li.nav-item
+                  if navLink === "home"
+                    a.nav-link(href="/")= navLink.charAt(0).toUpperCase() + navLink.slice(1)
+                  else
+                    a.nav-link(href="/" + navLink)= navLink.charAt(0).toUpperCase() + navLink.slice(1)
+              li.nav-item
+                a.nav-link.btn.btn-sm.btn-primary.btn-sm-rounded(href="/" + nav.navBtnLink)
+                  span.btn-area
+                    span(data-text=nav.navBtnText)= nav.navBtnText
+
+    block content
+      != content
+
+    block workTogether
+      section.site-cta
+        .container
+          .row
+            .col-12.text-center
+              h1.site-cta-title= workTogether.heading
+              ul.site-cta-buttons
+                li
+                  a.btn.btn-secondary(href="/" + workTogether.submitBtn.btnLink)
+                    span.btn-area
+                      span(data-text=workTogether.submitBtn.btnText)= workTogether.submitBtn.btnText
+                li
+                  a.btn.btn-primary(href="/" + workTogether.convBtn.btnLink)
+                    span.btn-area
+                      span(data-text=workTogether.convBtn.btnText)= workTogether.convBtn.btnText
+
+    block footer
+      footer.site-footer
+        .container
+          .row
+            .col-12
+              .site-footer-logo
+                a(href="/")
+                  img(src=footer.footerLogo alt="logo-footer")
+            .col-lg-3.col-md-6
+              .site-footer-widget
+                h5.site-footer-widget-title= footer.contactsHeading
+                p.site-footer-widget-description
+                  each contactInfo in footer.contactsInfo
+                    a(href=contactInfo.link)= contactInfo.text
+                    br
+            .col-lg-2.col-md-6
+              .site-footer-widget
+                h5.site-footer-widget-title= footer.siteMapHeading
+                ul.site-footer-widget-links
+                  each siteMap in footer.siteMap
+                    li
+                      a(href="/" + siteMap.link)= siteMap.text
+            .col-lg-2.col-md-6
+              .site-footer-widget
+                h5.site-footer-widget-title= footer.socialHeading
+                ul.site-footer-widget-links
+                  each socialMedia in footer.socialMedia
+                    li
+                      a(href="/" + socialMedia.link)= socialMedia.text
+            .col-lg-3.col-md-6
+              .site-footer-widget
+                h5.site-footer-widget-title= footer.brandHeading
+                p.site-footer-widget-description
+                  each brandMotto in footer.brandMotto
+                    | - #{brandMotto}
+                    br
+            .col-lg-2.col-12
+              a.site-footer-widget-top(href="#top")
+                img(src=footer.back2topIcon alt="back-to-top")
+                p= footer.customerComment
+            .col-12
+              .site-footer-copyright.text-center.my-3
+                p
+                  | © Copyright 2022 - All Rights Reserved by 
+                  a(href="https://staticmania.com/" target="_blank") StaticMania
+
+    // <script src="js/vendor.js"></script>
+    script(src="/assets/vendor/jQuery/jquery.min.js")
+    script(src="/assets/vendor/bootstrap/bootstrap.min.js")
+    script(src="/assets/js/script.js")

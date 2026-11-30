@@ -1,0 +1,8 @@
+- path: articles
+  output: true
+  permalink: /articles/:slug
+  layout: article
+- path: pages
+  output: true
+  permalink: /:slug
+  layout: page

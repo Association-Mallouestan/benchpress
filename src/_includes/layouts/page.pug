@@ -1,0 +1,73 @@
+extends ../base.pug
+
+block content
+  section.site-hero
+    .container
+      .row
+        .col-lg-10.mx-auto
+          .site-hero-content.text-center
+            h6= hero.subTitle
+            h1
+              = hero.title.firstPara
+              br
+              = hero.title.secondPara
+            ul.site-hero-content-buttons
+              li
+                a.btn.btn-secondary.scroll-to(href=hero.seeWorkBtn.link)
+                  span.btn-area
+                    span(data-text=hero.seeWorkBtn.text)= hero.seeWorkBtn.text
+              li
+                a.btn.btn-primary(href="/" + hero.connectBtn.link)
+                  span.btn-area
+                    span(data-text=hero.connectBtn.text)= hero.connectBtn.text
+    a.site-hero-scroll.scroll-to(href="#counter")
+      img(src="/assets/images/arrow-down.svg" alt="arrow-down")
+
+  section#counter.site-counter
+    .container
+      .row
+        .col-12
+          .section-title
+            h2.text-white= achieve.title
+        each achievement in achieve.achievements
+          .col-lg-3.col-md-6
+            .site-counter-item
+              span.site-counter-item-title= achievement.title
+              h3.site-counter-item-number= achievement.counter + "+"
+
+  section#project.site-project
+    .container
+      .row
+        .col-12
+          .section-title
+            h2= portfolio.subTitle
+            p= portfolio.title
+        each project in (collections.portfolios || [])
+          .col-lg-6.col-md-10.mx-auto
+            .site-project-item
+              .site-project-item-thumb
+                img(src=project.data.img alt="project-thumb")
+              .site-project-item-content
+                span= project.data.subTitle
+                h3= project.data.title
+                a.read-more(href=project.data.page.url)= project.data.linkText
+        .col-12.text-center.text-lg-left
+          a.site-project-cta(href="/" + portfolio.seeAllbtn.link)= portfolio.seeAllbtn.text
+
+  section.site-testimonial
+    .container
+      .row
+        .col-12
+          .section-title
+            h2= testimonials.title
+            p= testimonials.des
+        each opinion in testimonials.opinion
+          .col-lg-4.col-md-6
+            .site-testimonial-item
+              .site-testimonial-item-header
+                .thumb
+                  img(src=opinion.img alt="user-thumb")
+                .person
+                  h5= opinion.name
+                  p= opinion.dig
+              p.site-testimonial-item-body= opinion.comment
