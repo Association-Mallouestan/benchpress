@@ -1,0 +1,47 @@
+export default function computeData(mapping) {
+    const getMapping = (data) => {
+        const inputPath = data.page.inputPath.replace(/\\/g, "/");
+        return mapping.find((map) => inputPath.startsWith(`./content/${map.source}/`));
+    };
+
+    return {
+        tags: (data) => {
+            const map = getMapping(data);
+            const tags = Array.isArray(data.tags) ? data.tags : [];
+            const mappingTags = map?.collection ? [map.collection] : [];
+            return [...new Set([...tags, ...mappingTags])];
+        },
+
+        layout: (data) => {
+            if (data.layout) return data.layout;
+
+            const map = getMapping(data);
+            return map ? `layouts/${map.layout}.pug` : undefined;
+        }
+    }
+}
+
+export function computePermalink(mapping, data) {
+    const inputPath = data.page.inputPath.replace(/\\/g, "/");
+
+    const isListingTemplate = mapping.some((entry) => {
+        const listingPath = entry.listing?.path?.replace(/^\/+|\/+$/g, "");
+        return listingPath && inputPath === `./content/${listingPath}/index.md`;
+    });
+    if (isListingTemplate) return undefined;
+
+    const map = mapping.find((entry) => inputPath.startsWith(`./content/${entry.source}/`));
+
+    if (!map?.permalink) return undefined;
+
+    const isIndexFile = /(?:^|\/)index\.[^/]+$/i.test(inputPath);
+    const isPage = !map.collection;
+    const slug = isIndexFile && isPage ? "" : data.page.fileSlug;
+    let permalink = map.permalink.replace(":slug", slug);
+
+    if (!permalink.endsWith("/") && !/\.[^/]+$/.test(permalink)) {
+        permalink += "/";
+    }
+
+    return permalink;
+}

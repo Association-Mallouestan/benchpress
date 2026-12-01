@@ -1,0 +1,63 @@
+extends ../base.pug
+
+block content
+  section.site-blog
+    .container
+      .row
+        .col-12
+          .section-title
+            h2 Events
+      if pagination.items.length
+        -
+          const formatDate = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+          const eventGroups = [];
+          const groupsByMonth = new Map();
+          for (const event of pagination.items) {
+            const startDate = new Date(event.data.startDate + "T00:00:00");
+            const monthKey = startDate.getFullYear() * 12 + startDate.getMonth();
+            let group = groupsByMonth.get(monthKey);
+            if (!group) {
+              group = {
+                title: startDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+                events: [],
+              };
+              groupsByMonth.set(monthKey, group);
+              eventGroups.push(group);
+            }
+            group.events.push(event);
+          }
+        each group in eventGroups
+          .row
+            .col-12
+              .section-title
+                h3= group.title
+          .row
+            each event in group.events
+              - const title = event.data.title || event.fileSlug
+              - const coverPicture = event.data["cover-picture"] || "/assets/images/blog/blog-post-01.jpg"
+              .col-lg-4.col-md-6
+                article.site-blog-post
+                  .site-blog-post-thumb
+                    a(href=event.url)
+                      img(src=coverPicture alt=title loading="lazy")
+                  .site-blog-post-content
+                    span.event-date-range
+                      time(datetime=event.data.startDate)= formatDate(event.data.startDate)
+                      |  – 
+                      time(datetime=event.data.endDate)= formatDate(event.data.endDate)
+                    h3
+                      a(href=event.url)= title
+                    a.read-more(href=event.url) View event
+      else
+        .row
+          .col-12
+            p No events found.
+
+      if pagination.href.previous || pagination.href.next
+        .row
+          .col-12
+            nav.d-flex.justify-content-between.mt-4(aria-label="Pagination")
+              if pagination.href.previous
+                a.btn.btn-secondary(href=pagination.href.previous) Previous
+              if pagination.href.next
+                a.btn.btn-primary(href=pagination.href.next) Next

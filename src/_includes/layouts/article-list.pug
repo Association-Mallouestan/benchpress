@@ -1,0 +1,36 @@
+extends ../base.pug
+
+block content
+  section.site-blog
+    .container
+      .row
+        .col-12
+          .section-title
+            h2 Articles
+      if pagination.items.length
+        .row
+          each article in pagination.items
+            - const title = article.data.title || (article.data.hero && article.data.hero.title && article.data.hero.title.firstPara) || article.fileSlug
+            - const coverPicture = article.data["cover-picture"] || "/assets/images/blog/blog-post-01.jpg"
+            .col-lg-4.col-md-6
+              article.site-blog-post
+                .site-blog-post-thumb
+                  a(href=article.url)
+                    img(src=coverPicture alt=title loading="lazy")
+                .site-blog-post-content
+                  h3
+                    a(href=article.url)= title
+                  a.read-more(href=article.url) Read more
+      else
+        .row
+          .col-12
+            p No articles found.
+
+      if pagination.href.previous || pagination.href.next
+        .row
+          .col-12
+            nav.d-flex.justify-content-between.mt-4(aria-label="Pagination")
+              if pagination.href.previous
+                a.btn.btn-secondary(href=pagination.href.previous) Previous
+              if pagination.href.next
+                a.btn.btn-primary(href=pagination.href.next) Next

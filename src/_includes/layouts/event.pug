@@ -1,0 +1,22 @@
+extends ../base.pug
+
+block content
+  - const formatDate = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+  article.site-blog.details.event-details
+    .container
+      .row
+        .col-lg-10.mx-auto
+          .site-blog-details
+            header.article-header
+              h1.blog-title= title
+              p.event-date-range.text-muted
+                span Starts 
+                time(datetime=startDate)= formatDate(startDate)
+                |  · Ends 
+                time(datetime=endDate)= formatDate(endDate)
+            - const coverPicture = locals["cover-picture"]
+            if coverPicture
+              .feature-image
+                img(src=coverPicture alt=title)
+            .article-body
+              != content

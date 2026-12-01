@@ -1,7 +1,7 @@
-- path: articles
+- source: articles
   output: true
   permalink: /r/:slug
-  layout: page
+  layout: article
   collection: article
   date-prefixed: true
   listing:
@@ -10,7 +10,19 @@
     pagination:
       size: 12
 
-- path: pages
+- source: events
+  output: true
+  permalink: /events/:slug
+  layout: event
+  collection: event
+  sortBy: startDate
+  listing:
+    path: events
+    layout: event-list
+    pagination:
+      size: 12
+
+- source: pages
   output: true
   permalink: /:slug
   layout: page

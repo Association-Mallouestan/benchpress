@@ -17,7 +17,7 @@ export default async function(eleventyConfig) {
   for (const map of mapping) {
     if (map.listing) {
       if (!map.collection) {
-        throw new Error(`Mapping for "${map.path}" has a listing but no collection.`);
+        throw new Error(`Mapping for "${map.source}" has a listing but no collection.`);
       }
 
       eleventyConfig.addTemplate(`${map.listing.path}/index.md`, "", {
@@ -32,10 +32,18 @@ export default async function(eleventyConfig) {
 
     if (map.collection) {
       eleventyConfig.addCollection(map.collection, (collectionApi) => {
-        return collectionApi.getAll().filter((item) => {
+        const items = collectionApi.getAll().filter((item) => {
           const inputPath = item.inputPath.replace(/\\/g, "/");
-          return inputPath.startsWith(`./content/${map.path}/`);
+          return inputPath.startsWith(`./content/${map.source}/`);
         });
+
+        if (map.sortBy) {
+          items.sort((a, b) =>
+            String(a.data[map.sortBy] ?? "").localeCompare(String(b.data[map.sortBy] ?? ""))
+          );
+        }
+
+        return items;
       });
     }
   }
@@ -44,7 +52,7 @@ export default async function(eleventyConfig) {
 
   return {
     passthroughFileCopy: true,
-    markdownTemplateEngine: "pug",
+    markdownTemplateEngine: "liquid",
     templateFormats: ["html", "pug", "md"],
     dir: {
       input: "content",
