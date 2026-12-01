@@ -1,4 +1,8 @@
 ---
+tags:
+  - hello
+  - change
+date: 2026-03-25 10:00:00
 hero:
   subTitle: "WE WORK HARD, WE PLAY HARD"
   title:
@@ -18,3 +22,4 @@ portfolio:
     link: "portfolio"
     text: "MORE WORKS"
 ---
+

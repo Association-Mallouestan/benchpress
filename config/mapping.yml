@@ -1,7 +1,15 @@
 - path: articles
   output: true
-  permalink: /articles/:slug
-  layout: article
+  permalink: /r/:slug
+  layout: page
+  collection: article
+  date-prefixed: true
+  listing:
+    path: r
+    layout: article-list
+    pagination:
+      size: 12
+
 - path: pages
   output: true
   permalink: /:slug
