@@ -3,10 +3,13 @@ import yaml from "js-yaml";
 import computeData from './src/_gen/computeData.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
+import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 
 export default async function(eleventyConfig) {
   eleventyConfig.addPlugin(pugPlugin);
-  eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+
+  eleventyConfig.addPassthroughCopy({ "theme/assets": "assets" });
+  
   eleventyConfig.addDataExtension("yml", yaml.load);
 
   // Add dynamic mapping and layout data
@@ -50,6 +53,9 @@ export default async function(eleventyConfig) {
 
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(mapping));
 
+  // Configure Markdown renderer
+  customMarkdownEngine(eleventyConfig);
+
   return {
     passthroughFileCopy: true,
     markdownTemplateEngine: "liquid",
@@ -57,7 +63,7 @@ export default async function(eleventyConfig) {
     dir: {
       input: "content",
       output: "_site",
-      includes: "../src/_includes",
+      includes: "../theme/_includes",
       data: "../config/_data",
     },
   };

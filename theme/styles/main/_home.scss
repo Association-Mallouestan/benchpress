@@ -1,0 +1,98 @@
+@use "variables" as *;
+
+.site-hero {
+  position: relative;
+  height: 100vh;
+  background-image: url("../images/backgrounds/hero-background.jpg");
+  background-size: cover;
+  background-position: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: $breakpoint-md) {
+  .site-hero {
+    height: auto;
+    padding: 200px 0;
+  }
+}
+@media (max-width: $breakpoint-xs) {
+  .site-hero {
+    padding: 150px 0;
+  }
+}
+.site-hero-content h1 {
+  margin-bottom: 75px;
+}
+@media (max-width: $breakpoint-md) {
+  .site-hero-content h1 {
+    font-size: 30px;
+  }
+}
+.site-hero-content-buttons {
+  margin: 0;
+  padding: 0;
+}
+.site-hero-content-buttons li {
+  display: inline-block;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-hero-content-buttons li {
+    display: block;
+  }
+}
+.site-hero-content-buttons li:not(:last-child) {
+  margin-right: 30px;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-hero-content-buttons li:not(:last-child) {
+    margin-right: 0;
+    margin-bottom: 20px;
+  }
+}
+.site-hero-content-buttons li .btn {
+  font-weight: 600;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-hero-content-buttons li .btn {
+    width: 90%;
+    margin: 0 auto;
+    display: block;
+  }
+}
+.site-hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+}
+
+.site-counter {
+  padding: 85px 0;
+  color: $color-white;
+  background: $color-secondary;
+}
+.site-counter .section-title {
+  margin-bottom: 40px;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-counter {
+    padding: 50px 0;
+  }
+}
+@media (max-width: $breakpoint-md) {
+  .site-counter-item {
+    margin-bottom: 30px;
+    text-align: center;
+  }
+}
+.site-counter-item-title {
+  font-size: 20px;
+  font-weight: 300;
+}
+.site-counter-item-number {
+  color: $color-white;
+  font-size: 60px;
+  margin-bottom: 0;
+  font-weight: 700;
+}

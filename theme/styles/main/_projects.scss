@@ -1,0 +1,257 @@
+@use "variables" as *;
+
+.site-project, .site-blog {
+  padding: 120px 0;
+  overflow: hidden;
+}
+.site-project-item, .site-blog-post {
+  position: relative;
+  margin-bottom: 30px;
+  transition: all 0.3s ease-in;
+}
+.site-project-item-thumb img, .site-blog-post-thumb img {
+  width: 100%;
+}
+.site-project-item-content, .site-blog-post-content {
+  position: absolute;
+  background: $color-surface;
+  width: 100%;
+  padding: 45px 50px;
+  bottom: 0;
+  transition: all 0.3s $ease-ui;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-item-content, .site-blog-post-content {
+    padding: 30px;
+    padding-bottom: 75px;
+  }
+}
+.site-project-item-content span, .site-blog-post-content span {
+  font-family: $font-heading;
+  color: $color-primary;
+  display: block;
+  margin-bottom: 10px;
+}
+.site-project-item-content h3, .site-blog-post-content h3 {
+  margin-bottom: 0;
+}
+.site-project-item-content a.read-more, .site-blog-post-content a.read-more {
+  position: absolute;
+  bottom: 40px;
+  display: block;
+  width: 100%;
+  color: $color-body;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s $ease-ui;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-item-content a.read-more, .site-blog-post-content a.read-more {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.site-project-item:hover, .site-blog-post:hover {
+  box-shadow: 0px 30px 45px 0px rgba(0, 0, 0, 0.01), 0px 30px 45px 0px rgba(0, 0, 0, 0.02), 0px 30px 45px 0px rgba(0, 0, 0, 0.03), 0px 30px 45px 0px rgba(0, 0, 0, 0.04);
+}
+.site-project-item:hover .site-project-item-content, .site-project-item:hover .site-blog-post-content, .site-blog-post:hover .site-project-item-content, .site-blog-post:hover .site-blog-post-content {
+  padding-bottom: 75px;
+}
+.site-project-item:hover .site-project-item-content a, .site-project-item:hover .site-blog-post-content a, .site-blog-post:hover .site-project-item-content a, .site-blog-post:hover .site-blog-post-content a {
+  transform: translateY(0);
+  opacity: 1;
+}
+.site-project-cta {
+  margin-top: 30px;
+  display: inline-block;
+  position: relative;
+  font-family: $font-heading;
+  font-size: 18px;
+  font-weight: 500;
+  color: $color-primary;
+}
+.site-project-cta::before {
+  content: "";
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  background: $color-primary;
+  bottom: -2px;
+  transition: transform 0.3s $ease-ui;
+  transform-origin: right;
+  transform: scaleX(0);
+}
+.site-project-cta:hover {
+  color: $color-primary;
+  text-decoration: none;
+}
+.site-project-cta:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.site-project-header {
+  padding: 170px 0 100px;
+  background: $color-surface;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-header {
+    padding: 120px 0 80px;
+  }
+}
+.site-project-header-content h1 {
+  font-size: 55px;
+}
+.site-project-header-content h1 span {
+  color: $color-primary;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-header-content h1 {
+    font-size: 40px;
+  }
+}
+@media (max-width: $breakpoint-md) {
+  .site-project-header-content {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+}
+.site-project-header-action {
+  display: block;
+  text-align: center;
+}
+.site-project-header-action span {
+  display: block;
+  font-size: 30px;
+  font-weight: 300;
+  color: $color-heading;
+  margin-bottom: 20px;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-header-action span {
+    font-size: 25px;
+  }
+}
+.site-project-header-action img {
+  width: 66px;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-header-action img {
+    width: 40px;
+  }
+}
+.site-project-header-action:hover {
+  text-decoration: none;
+}
+.site-project-pagination, .site-blog-pagination {
+  margin-top: 40px;
+}
+.site-project-pagination .pagination .page-item:not(:last-child), .site-blog-pagination .pagination .page-item:not(:last-child) {
+  margin-right: 10px;
+}
+.site-project-pagination .pagination .page-item .page-link, .site-blog-pagination .pagination .page-item .page-link {
+  font-size: 24px;
+  border-radius: 0;
+  border: none;
+  padding: 12px 20px;
+  color: $color-heading;
+  font-weight: 300;
+  transition: all 0.3s ease;
+}
+.site-project-pagination .pagination .page-item.active .page-link, .site-blog-pagination .pagination .page-item.active .page-link {
+  background-color: $color-primary;
+  color: $color-white;
+}
+.site-project-single-section {
+  padding: 250px 0 100px;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-single-section {
+    padding: 100px 0;
+  }
+}
+.site-project-single h1 {
+  font-size: 40px;
+  font-weight: 500;
+  margin-bottom: 40px;
+}
+.site-project-single-image {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.site-project-single-image img {
+  width: 48%;
+}
+.site-project-single-image img:nth-child(2n) {
+  margin-left: auto;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-project-single-image img {
+    width: 100%;
+  }
+}
+.site-project-single-description {
+  margin-bottom: 50px;
+}
+.site-project-single-description p {
+  margin-bottom: 30px;
+}
+.site-project-single-action a {
+  position: relative;
+  font-size: 24px;
+  font-weight: 300;
+  color: $color-heading;
+  display: flex;
+  /* margin-left: auto; */
+  /* justify-content: flex-end; */
+}
+@media (max-width: $breakpoint-xs) {
+  .site-project-single-action a {
+    transform: translateX(-10px);
+  }
+}
+.site-project-single-action a .link-area {
+  display: inline-block;
+  overflow: hidden;
+}
+.site-project-single-action a .link-area span {
+  position: relative;
+  display: block;
+  padding: 2px 0;
+  transition: transform 0.9s $ease-expressive;
+  transform-origin: left center;
+}
+.site-project-single-action a .link-area span::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 150%;
+  left: 0;
+  transform: skewY(30deg);
+  transform-origin: left center;
+  transition: transform 0.9s $ease-expressive;
+}
+.site-project-single-action a:hover {
+  text-decoration: none;
+}
+.site-project-single-action a:hover .link-area span {
+  transform: translateY(-150%) skewY(7deg);
+}
+.site-project-single-action a:hover .link-area span::after {
+  transform: skewY(-7deg);
+}
+.site-project-single-action img {
+  filter: invert(1);
+  transform: rotate(90deg);
+  margin-left: 30px;
+}
+.site-project-single-action .rev{
+  filter: invert(1);
+  transform: rotate(-90deg);
+  margin: 0 30px 0 0;
+}
+
+@media (max-width: $breakpoint-xs) {
+  .site-blog {
+    padding: 70px 0;
+  }
+}

@@ -1,0 +1,138 @@
+@use "variables" as *;
+
+.site-contact {
+  padding: 150px 0 100px;
+  background: $color-surface;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-contact {
+    padding: 120px 0 100px;
+  }
+}
+.site-contact-title {
+  font-weight: 700;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-contact-title {
+    font-size: 40px;
+  }
+}
+.site-contact-title span {
+  color: $color-primary;
+}
+.site-contact-form {
+  margin-top: 20px;
+}
+.site-contact-form h4 {
+  font-weight: 300;
+  text-transform: uppercase;
+  margin-bottom: 50px;
+  letter-spacing: 3px;
+}
+@media (max-width: $breakpoint-sm) {
+  .site-contact-form h4 {
+    font-size: 20px;
+  }
+}
+@media (max-width: $breakpoint-md) {
+  .site-contact-form h4 {
+    margin-bottom: 70px;
+  }
+}
+
+.site-footer {
+  background: $color-secondary;
+  padding: 100px 0;
+}
+.site-footer-logo {
+  margin-bottom: 50px;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-footer-logo {
+    text-align: center;
+  }
+}
+@media (max-width: $breakpoint-md) {
+  .site-footer-widget {
+    margin-bottom: 40px;
+  }
+}
+@media (max-width: $breakpoint-xs) {
+  .site-footer-widget {
+    text-align: center;
+  }
+}
+.site-footer-widget-title {
+  color: $color-white;
+  margin-bottom: 30px;
+}
+@media (max-width: $breakpoint-md) {
+  .site-footer-widget-title {
+    margin-bottom: 20px;
+  }
+}
+.site-footer-widget-description {
+  color: $color-white;
+  line-height: 30px;
+}
+.site-footer-widget-description a {
+  color: $color-white;
+}
+.site-footer-widget-links {
+  margin: 0;
+  padding: 0;
+}
+.site-footer-widget-links li {
+  list-style: none;
+}
+.site-footer-widget-links li a {
+  color: $color-white;
+  transition: all 0.3s $ease-ui;
+  display: block;
+}
+.site-footer-widget-links li:not(:last-child) a {
+  padding-bottom: 9px;
+}
+@media (max-width: $breakpoint-xs) {
+  .site-footer-widget-top {
+    text-align: center;
+    display: block;
+  }
+}
+.site-footer-widget-top img {
+  margin-bottom: 20px;
+}
+.site-footer-widget-top p {
+  color: $color-white;
+}
+.site-footer-widget-top:hover {
+  text-decoration: none;
+}
+.site-footer-copyright p{
+  color:$color-white;
+  margin:50px auto 0;
+  text-align:center
+}
+.site-footer-copyright a{
+  color:$color-heading;
+  transition:all .3s ease
+}
+@media(max-width: $breakpoint-sm){
+  .site-footer-copyright a{
+    font-size:20px
+  }
+}
+@media(max-width: $breakpoint-md){
+  .site-footer-copyright a{
+    margin-bottom:70px}
+}
+.contact-form-generator {
+  margin-top: 20px;
+}
+ .contact-form-generator a{
+    color:$color-body;
+    font-size: 13px;
+    text-transform: uppercase;
+    margin-bottom: 50px;
+    letter-spacing: 3px;
+  }

@@ -6,8 +6,9 @@
    "main": ".eleventy.js",
    "scripts": {
       "test": "echo \"Error: no test specified\" && exit 1",
-      "dev": "npx eleventy --serve",
-      "build": "eleventy"
+      "styles": "node src/scripts/compileStyles.js",
+      "dev": "npm run styles && npx eleventy --serve",
+      "build": "npm run styles && eleventy"
    },
    "repository": {
       "type": "git",
@@ -23,6 +24,10 @@
    "dependencies": {
       "@11ty/eleventy": "^3.1.8",
       "@11ty/eleventy-plugin-pug": "^1.0.0",
+      "js-yaml": "^4.3.2",
       "pug": "^3.0.4"
+   },
+   "devDependencies": {
+      "sass": "^1.108.2"
    }
 }

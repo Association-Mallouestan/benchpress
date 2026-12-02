@@ -24,6 +24,26 @@ $(document).ready(function() {
     $('.site-testimonial-item').removeClass('active');
   });
 
+  var gallery = document.querySelector('.photo-gallery');
+  if ('IntersectionObserver' in window && gallery) {
+    var galleryItems = gallery.querySelectorAll('.photo-gallery-item');
+    if (galleryItems.length) {
+      gallery.classList.add('photo-gallery--reveal');
+      var galleryObserver = new IntersectionObserver(function(entries, observer) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      for (var index = 0; index < galleryItems.length; index++) {
+        galleryObserver.observe(galleryItems[index]);
+      }
+    }
+  }
+
 });
 
 $(window).on('scroll', function () {

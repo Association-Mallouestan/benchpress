@@ -1,0 +1,63 @@
+@use "../../../styles/main/variables" as *
+
+.photo-gallery-item
+  transition: opacity 0.6s $ease-ui, transform 0.6s $ease-ui
+
+.photo-gallery--reveal .photo-gallery-item
+  opacity: 0
+  transform: translateY(22px)
+
+.photo-gallery--reveal .photo-gallery-item.is-visible
+  opacity: 1
+  transform: translateY(0)
+
+.photo-gallery-item:nth-child(2),
+.photo-gallery-item:nth-child(4)
+  transition-delay: 80ms
+
+.photo-gallery-item:nth-child(3),
+.photo-gallery-item:nth-child(5)
+  transition-delay: 160ms
+
+.photo-gallery-card
+  margin: 0
+  transition: transform 0.3s $ease-ui
+
+.photo-gallery-item:hover .photo-gallery-card
+  transform: translateY(-4px)
+
+.photo-gallery-image
+  overflow: hidden
+  border-radius: 0.25rem
+
+.photo-gallery-image img
+  display: block
+  width: 100%
+  height: 240px
+  object-fit: cover
+  transition: transform 0.6s $ease-ui
+
+.photo-gallery-item:hover .photo-gallery-image img
+  transform: scale(1.05)
+
+.photo-gallery-caption
+  transition: color 0.3s ease
+
+.photo-gallery-item:hover .photo-gallery-caption
+  color: $color-heading
+
+@media (prefers-reduced-motion: reduce)
+  .photo-gallery-item,
+  .photo-gallery-card,
+  .photo-gallery-image img,
+  .photo-gallery-caption
+    transition-duration: 0.01ms
+    transition-delay: 0s
+
+  .photo-gallery--reveal .photo-gallery-item
+    opacity: 1
+    transform: none
+
+  .photo-gallery-item:hover .photo-gallery-card,
+  .photo-gallery-item:hover .photo-gallery-image img
+    transform: none
