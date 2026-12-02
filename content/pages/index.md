@@ -50,5 +50,3 @@ photos:
     alt: Color swatches arranged in a fan
     caption: Exploring a color palette
 ```
-
-n 

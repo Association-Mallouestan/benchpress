@@ -13,13 +13,21 @@ People notice how a place makes them feel before they can explain why. A clear s
 That welcome is rarely the work of one grand gesture. It comes from small decisions made together: where someone pauses, what they can see from the entrance, and whether the next step is easy to understand.
 
 ## Start at the threshold
+Make the next step visible
+Good wayfinding does more than label a destination. It gives people confidence that they are moving in the right direction. Use plain language, place information where a decision happens, and make sure signs can be read from a comfortable distance.
 
-Walk through the space as if you have never been there. Is it obvious where to go? Can someone find the schedule without asking? Is there room to wait without blocking the entrance?
+A more welcoming place is often built by noticing one small point of friction and making it easier for the next person.
+
+
+Walk through the space as if you have never been there[^1]. Is it obvious where to go[^2]? Can someone find the schedule without asking? Is there room to wait without blocking the entrance?
 
 These questions are simple, but they reveal the difference between a space that assumes people already know the rules and one that helps them feel at home.
 
 ## Make the next step visible
 
-Good wayfinding does more than label a destination. It gives people confidence that they are moving in the right direction. Use plain language, place information where a decision happens, and make sure signs can be read from a comfortable distance.
+Good wayfinding does more than label a destination[^2]. It gives people confidence that they are moving in the right direction. Use plain language, place information where a decision happens, and make sure signs can be read from a comfortable distance.
 
 A more welcoming place is often built by noticing one small point of friction and making it easier for the next person.
+
+[^1]: A footnote
+[^2]: Another footnote
