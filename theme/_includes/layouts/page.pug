@@ -54,7 +54,8 @@ block content
         .col-12.text-center.text-lg-left
           a.site-project-cta(href="/" + portfolio.seeAllbtn.link)= portfolio.seeAllbtn.text
 
-  != content
+  .container.page-content
+    != content
 
   section.site-testimonial
     .container

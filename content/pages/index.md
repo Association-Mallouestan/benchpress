@@ -48,3 +48,23 @@ photos:
     caption: Exploring a color palette
 ```
 
+# Some markdown
+
+qsjdh qsdlj hjlqdsd jhljh [^1] lkqsjdhlkjq dhlkjqshd [^2]
+
+sqjdhlkjqsdhlqs
+
+qskljdlkjqsdklqshd
+qskljdlkjqsdklqshd
+
+qskljdlkjqsdklqshd [^1]
+qskljdlkjqsdklqshdv
+
+qmlsjkdhlkqjsdhlkjqshdlkqjsdhlkjqshlkjdl djkhqs d [^3]
+
+qmskldjmlkqsjdmlkqsjmlkqsjmlkdsjq
+
+[^1]: Footnote 1
+[^2]: Foonote with **bold**
+[^3]: Number 3
+

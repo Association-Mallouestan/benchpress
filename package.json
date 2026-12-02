@@ -1,6 +1,6 @@
 {
    "name": "roxo_eleventy",
-   "version": "1.0.0",
+   "version": "0.1.0",
    "type": "module",
    "description": "",
    "main": ".eleventy.js",
@@ -25,6 +25,7 @@
       "@11ty/eleventy": "^3.1.8",
       "@11ty/eleventy-plugin-pug": "^1.0.0",
       "js-yaml": "^4.3.2",
+      "markdown-it-footnote": "^4.0.0",
       "pug": "^3.0.4"
    },
    "devDependencies": {

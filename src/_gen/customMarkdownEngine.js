@@ -3,11 +3,22 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pug from "pug";
 import yaml from "js-yaml";
+import footnote from "markdown-it-footnote";
 
 const componentsDirectory = fileURLToPath(new URL("../../theme/_includes/components/", import.meta.url));
 
+function footnoteBodyId(token) {
+    return `footnote-body-${Number(token.meta.id) + 1}`;
+}
+
+function footnoteReferenceId(token) {
+    return `footnote-ref-${Number(token.meta.id) + 1}-${Number(token.meta.subId) + 1}`;
+}
+
 export default async function(eleventyConfig) {
     eleventyConfig.amendLibrary('md', md => {
+        md.use(footnote);
+
         const defaultFenceRenderer = md.renderer.rules.fence;
 
         md.renderer.rules.fence = (tokens, idx, options, env, self) => {

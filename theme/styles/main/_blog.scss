@@ -86,3 +86,122 @@
   margin-top: 10px;
   display: block;
 }
+
+@media (min-width: $breakpoint-lg) {
+  .article-body.has-margin-footnotes {
+    position: relative;
+    max-width: calc(100% - 15rem);
+  }
+
+  .page-content.has-margin-footnotes {
+    position: relative;
+
+    > p,
+    > h1,
+    > h2,
+    > h3,
+    > h4,
+    > h5,
+    > h6,
+    > ul,
+    > ol,
+    > blockquote,
+    > pre {
+      max-width: calc(100% - 15rem);
+    }
+  }
+
+  .has-margin-footnotes {
+    .footnote-connectors {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .footnote-connector {
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      transition: stroke-dashoffset 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+
+      &.is-active {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+
+    > :not(.footnote-connectors):not(.footnotes) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .footnotes-sep {
+      display: none;
+    }
+
+    .footnotes-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .footnote-item {
+      position: absolute;
+      left: calc(100% + 2rem);
+      width: 13rem;
+      z-index: 2;
+      margin: 0;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid rgba($color-primary, 0.65);
+      background: rgba($color-surface, 0.9);
+      color: $color-muted;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      opacity: 0.65;
+      transition: opacity 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+
+      p {
+        margin: 0;
+        color: inherit;
+        font-size: inherit;
+        line-height: inherit;
+      }
+
+      &.is-active,
+      &:hover,
+      &:focus-within {
+        background: $color-white;
+        box-shadow: 0 0.5rem 1.5rem rgba($color-heading, 0.12);
+        opacity: 1;
+      }
+    }
+
+    .footnote-ref a {
+      color: $color-primary-hover;
+      text-decoration: underline dotted;
+      text-underline-offset: 0.15em;
+
+      &:hover,
+      &:focus-visible {
+        color: $color-heading;
+      }
+    }
+
+  }
+
+  .page-content.has-margin-footnotes .footnote-item {
+    left: calc(100% - 13rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-margin-footnotes .footnote-connector,
+  .has-margin-footnotes .footnote-item {
+    transition: none;
+  }
+}
