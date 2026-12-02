@@ -1,4 +1,4 @@
-footerLogo: /assets/images/logo-footer.png
+footerLogo: /assets/theme/images/logo-footer.png
 contactsHeading: Contact Info
 contactsInfo:
   - link: https://goo.gl/maps/fBANt7Ns2wi6mM7cA
@@ -34,5 +34,5 @@ brandMotto:
   - develop design solutions
   - produce valuable cultural content
   - create fresh brand experience
-back2topIcon: /assets/images/to-top.svg
+back2topIcon: /assets/theme/images/to-top.svg
 customerComment: I want to visit again

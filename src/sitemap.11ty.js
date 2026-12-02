@@ -1,0 +1,43 @@
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export default class Sitemap {
+  data() {
+    return {
+      permalink: "/sitemap.xml",
+      eleventyExcludeFromCollections: true,
+    };
+  }
+
+  render({ collections, site, sitemapListings }) {
+    const baseUrl = site.url.replace(/\/+$/, "");
+    const contentUrls = collections.all
+      .filter((page) => page.url && !page.data.eleventyExcludeFromCollections)
+      .map((page) => page.url);
+    const paginationUrls = sitemapListings.flatMap(({ collection, path, pageSize }) => {
+      const pageCount = Math.ceil((collections[collection] || []).length / pageSize);
+      return Array.from(
+        { length: Math.max(0, pageCount - 1) },
+        (_, index) => `/${path}/${index + 1}/`
+      );
+    });
+    const pageUrls = [...new Set(
+      [...contentUrls, ...paginationUrls]
+        .map((url) => new URL(url, `${baseUrl}/`).href)
+    )];
+
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...pageUrls.map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`),
+      "</urlset>",
+      "",
+    ].join("\n");
+  }
+}

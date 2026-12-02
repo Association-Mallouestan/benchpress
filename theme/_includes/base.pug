@@ -12,18 +12,18 @@ html(lang="zxx")
     meta(name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1")
 
     // Slick Carousel
-    link(rel="stylesheet" href="/assets/vendor/slick/slick.css")
-    link(rel="stylesheet" href="/assets/vendor/slick/slick-theme.css")
+    link(rel="stylesheet" href="/assets/theme/vendor/slick/slick.css")
+    link(rel="stylesheet" href="/assets/theme/vendor/slick/slick-theme.css")
     // Font Awesome
-    link(rel="stylesheet" href="/assets/vendor/font-awesome/css/font-awesome.min.css")
+    link(rel="stylesheet" href="/assets/theme/vendor/font-awesome/css/font-awesome.min.css")
     // Bootstrap
-    link(rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css")
+    link(rel="stylesheet" href="/assets/theme/vendor/bootstrap/bootstrap.min.css")
     // Stylesheets
-    link(href="/assets/css/style.css" rel="stylesheet")
+    link(href="/assets/theme/css/style.css" rel="stylesheet")
 
     // Favicon
-    link(rel="shortcut icon" href="/assets/images/favIcon.png" type="image/x-icon")
-    link(rel="icon" href="/assets/images/favIcon.png" type="image/x-icon")
+    link(rel="shortcut icon" href="/assets/theme/images/favIcon.png" type="image/x-icon")
+    link(rel="icon" href="/assets/theme/images/favIcon.png" type="image/x-icon")
 
   body
     block navbar
@@ -114,6 +114,9 @@ html(lang="zxx")
                   | Open Source Project by Cyprien Taib and Cortney Knorr
 
     // <script src="js/vendor.js"></script>
-    script(src="/assets/vendor/jQuery/jquery.min.js")
-    script(src="/assets/vendor/bootstrap/bootstrap.min.js")
-    script(src="/assets/js/script.js")
+    script(src="/assets/theme/vendor/jQuery/jquery.min.js")
+    script(src="/assets/theme/vendor/bootstrap/bootstrap.min.js")
+    script(src="/assets/theme/js/script.js")
+    // Theme-owned and optional; replace or remove this script to customize the setup UI.
+    script(src="/assets/theme/js/service-worker-status.js")
+    script(src="/assets/front/register-service-worker.js")

@@ -1,3 +1,10 @@
+# Passthrough sources are relative to content/; destinations are output-root relative.
+- source: images
+  output: true
+  passthrough-copy: true
+  destination: /assets/images
+
+# Rendering sources refer to folders inside content/.
 - source: articles
   output: true
   permalink: /r/:slug

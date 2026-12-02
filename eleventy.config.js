@@ -1,23 +1,95 @@
 import pugPlugin from "@11ty/eleventy-plugin-pug";
 import yaml from "js-yaml";
+import { readFile } from "node:fs/promises";
 import computeData from './src/_gen/computeData.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
+import Sitemap from './src/sitemap.11ty.js';
 
 export default async function(eleventyConfig) {
   eleventyConfig.addPlugin(pugPlugin);
 
-  eleventyConfig.addPassthroughCopy({ "theme/assets": "assets" });
-  
+  eleventyConfig.addPassthroughCopy({ "theme/assets": "assets/theme" });
+  eleventyConfig.addPassthroughCopy({
+    "src/front/register-service-worker.js": "assets/front/register-service-worker.js",
+  });
+
   eleventyConfig.addDataExtension("yml", yaml.load);
+  eleventyConfig.addGlobalData("site", {
+    url: new URL(process.env.SITE_URL || "https://alpha.mallouestan.io").origin,
+  });
 
   // Add dynamic mapping and layout data
   const mapping = await loadMapping();
-  const permalinkData = createPermalinkData(mapping);
+  const passthroughMappings = mapping.filter((entry) => entry["passthrough-copy"] === true);
+  const renderingMappings = mapping.filter((entry) => entry["passthrough-copy"] !== true);
+  const sitemapListings = renderingMappings
+    .filter((entry) =>
+      entry.collection &&
+      entry.listing?.pagination?.size > 0
+    )
+    .map((entry) => ({
+      collection: entry.collection,
+      path: entry.listing.path.replace(/^\/+|\/+$/g, ""),
+      pageSize: entry.listing.pagination.size,
+    }));
+  eleventyConfig.addGlobalData("sitemapListings", sitemapListings);
+  eleventyConfig.addTemplate("sitemap.11ty.js", Sitemap);
+
+  const cacheConfig = yaml.load(await readFile("theme/cache.yaml", "utf8"));
+  const precacheUrls = cacheConfig?.precache;
+  const expiry = cacheConfig?.expiry;
+  const cachePrefix = cacheConfig?.["cache-prefix"] ?? "static-site-";
+  if (
+    typeof cachePrefix !== "string" ||
+    cachePrefix.trim().length === 0 ||
+    !Array.isArray(precacheUrls) ||
+    precacheUrls.some((url) =>
+      typeof url !== "string" || !url.startsWith("/") || url.startsWith("//")
+    ) ||
+    !Number.isSafeInteger(expiry?.["default-seconds"]) ||
+    expiry["default-seconds"] <= 0 ||
+    !Number.isSafeInteger(expiry?.["images-seconds"]) ||
+    expiry["images-seconds"] <= 0
+  ) {
+    throw new Error("theme/cache.yaml must define root-relative precache URLs and positive expiry durations in seconds.");
+  }
+
+  const workerSource = await readFile("src/front/sw.js", "utf8");
+  const configPlaceholder = "const CACHE_CONFIG = __CACHE_CONFIG__;";
+  if (!workerSource.includes(configPlaceholder)) {
+    throw new Error("Service worker is missing its cache configuration placeholder.");
+  }
+  const workerConfig = {
+    cachePrefix,
+    precacheUrls,
+    defaultMaxAge: expiry["default-seconds"] * 1000,
+    imageMaxAge: expiry["images-seconds"] * 1000,
+  };
+  const configuredWorkerSource = workerSource.replace(
+    configPlaceholder,
+    `const CACHE_CONFIG = ${JSON.stringify(workerConfig)};`
+  );
+  eleventyConfig.addTemplate("sw.11ty.js", configuredWorkerSource, {
+    permalink: "/sw.js",
+    eleventyExcludeFromCollections: true,
+  });
+
+  for (const entry of passthroughMappings) {
+    if (entry.output) {
+      const source = `content/${entry.source.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")}`;
+      const destination = entry.destination
+        .replace(/\\/g, "/")
+        .replace(/^\/+|\/+$/g, "");
+      eleventyConfig.addPassthroughCopy({ [source]: destination });
+    }
+  }
+
+  const permalinkData = createPermalinkData(renderingMappings);
   eleventyConfig.addGlobalData("permalink", () => permalinkData);
 
-  for (const map of mapping) {
+  for (const map of renderingMappings) {
     if (map.listing) {
       if (!map.collection) {
         throw new Error(`Mapping for "${map.source}" has a listing but no collection.`);
@@ -51,7 +123,7 @@ export default async function(eleventyConfig) {
     }
   }
 
-  eleventyConfig.addGlobalData("eleventyComputed", () => computeData(mapping));
+  eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
 
   // Configure Markdown renderer
   customMarkdownEngine(eleventyConfig);
@@ -59,7 +131,7 @@ export default async function(eleventyConfig) {
   return {
     passthroughFileCopy: true,
     markdownTemplateEngine: "liquid",
-    templateFormats: ["html", "pug", "md"],
+    templateFormats: ["html", "pug", "md", "11ty.js"],
     dir: {
       input: "content",
       output: "_site",
