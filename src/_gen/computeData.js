@@ -1,3 +1,5 @@
+import { getTagNames, tagUrl } from "./tagging.js";
+
 export default function computeData(mapping) {
     const getMapping = (data) => {
         const inputPath = data.page.inputPath.replace(/\\/g, "/");
@@ -5,11 +7,25 @@ export default function computeData(mapping) {
     };
 
     return {
+        title: (data) => data.tagPage?.name || data.title,
+
         tags: (data) => {
             const map = getMapping(data);
             const tags = Array.isArray(data.tags) ? data.tags : [];
             const mappingTags = map?.collection ? [map.collection] : [];
             return [...new Set([...tags, ...mappingTags])];
+        },
+
+        tagLinks: (data) => {
+            const map = getMapping(data);
+            const tagListing = map?.["tag-listing"];
+            if (!tagListing) return [];
+
+            const tags = getTagNames(data.tags, map.collection);
+            return tags.map((name) => ({
+                name,
+                url: tagUrl(name, tagListing.path),
+            }));
         },
 
         layout: (data) => {
@@ -23,6 +39,14 @@ export default function computeData(mapping) {
 
 export function computePermalink(mapping, data) {
     const inputPath = data.page.inputPath.replace(/\\/g, "/");
+
+    const tagListing = mapping.find((entry) => {
+        const listingPath = entry["tag-listing"]?.path?.replace(/^\/+|\/+$/g, "");
+        return listingPath && inputPath === `./content/${listingPath}/index.11ty.js`;
+    });
+    if (tagListing && typeof data.tagPage?.slug === "string") {
+        return tagUrl(data.tagPage.name, tagListing["tag-listing"].path);
+    }
 
     const isListingTemplate = mapping.some((entry) => {
         const listingPath = entry.listing?.path?.replace(/^\/+|\/+$/g, "");

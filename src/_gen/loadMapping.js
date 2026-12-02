@@ -8,7 +8,7 @@ function validateMapping(mapping) {
         throw new Error("mapping.yml must contain a list of mapping entries.");
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "sortBy"];
+    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "tag-listing", "sortBy"];
 
     for (const [index, entry] of mapping.entries()) {
         const label = `mapping entry ${index + 1}`;
@@ -48,6 +48,24 @@ function validateMapping(mapping) {
             }
         } else if (Object.hasOwn(entry, "destination")) {
             throw new Error(`${label} destination is only valid when passthrough-copy is true.`);
+        }
+
+        if (Object.hasOwn(entry, "tag-listing")) {
+            const tagListing = entry["tag-listing"];
+            if (!entry.collection) {
+                throw new Error(`${label} tag-listing requires a collection.`);
+            }
+            if (
+                !tagListing ||
+                typeof tagListing !== "object" ||
+                Array.isArray(tagListing) ||
+                typeof tagListing.path !== "string" ||
+                !tagListing.path.trim() ||
+                typeof tagListing.layout !== "string" ||
+                !tagListing.layout.trim()
+            ) {
+                throw new Error(`${label} tag-listing must define non-empty path and layout values.`);
+            }
         }
     }
 

@@ -8,6 +8,11 @@ block content
       a.back-link(href="/r/") ← Back to the journal
       p.eyebrow Journal
       h1= articleTitle
+      if tagLinks.length
+        nav.article-tags(aria-label="Article topics")
+          span.article-tags-label Topics
+          each tag in tagLinks
+            a.tag-link(href=tag.url)= tag.name
       .article-byline
         if author
           span= author

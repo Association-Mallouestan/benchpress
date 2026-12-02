@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import computeData from './src/_gen/computeData.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
+import { buildTagPages } from './src/_gen/tagging.js';
+import createTagListingsTemplate from './src/tag-listings.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 
@@ -34,7 +36,14 @@ export default async function(eleventyConfig) {
       path: entry.listing.path.replace(/^\/+|\/+$/g, ""),
       pageSize: entry.listing.pagination.size,
     }));
+  const sitemapTagListings = renderingMappings
+    .filter((entry) => entry.collection && entry["tag-listing"])
+    .map((entry) => ({
+      collection: `${entry.collection}Tags`,
+      path: entry["tag-listing"].path.replace(/^\/+|\/+$/g, ""),
+    }));
   eleventyConfig.addGlobalData("sitemapListings", sitemapListings);
+  eleventyConfig.addGlobalData("sitemapTagListings", sitemapTagListings);
   eleventyConfig.addTemplate("sitemap.11ty.js", Sitemap);
 
   const cacheConfig = yaml.load(await readFile("theme/cache.yaml", "utf8"));
@@ -90,6 +99,27 @@ export default async function(eleventyConfig) {
   eleventyConfig.addGlobalData("permalink", () => permalinkData);
 
   for (const map of renderingMappings) {
+    if (map["tag-listing"]) {
+      const tagListing = map["tag-listing"];
+      const tagCollection = `${map.collection}Tags`;
+      eleventyConfig.addCollection(tagCollection, (collectionApi) => {
+        const articles = collectionApi.getAll().filter((item) => {
+          const inputPath = item.inputPath.replace(/\\/g, "/");
+          return inputPath.startsWith(`./content/${map.source}/`);
+        });
+
+        return buildTagPages(articles, map.collection, tagListing.path);
+      });
+
+      eleventyConfig.addTemplate(
+        `${tagListing.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
+        createTagListingsTemplate({
+          layout: tagListing.layout,
+          collection: tagCollection,
+        })
+      );
+    }
+
     if (map.listing) {
       if (!map.collection) {
         throw new Error(`Mapping for "${map.source}" has a listing but no collection.`);

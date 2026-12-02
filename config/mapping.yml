@@ -11,6 +11,9 @@
   layout: article
   collection: article
   date-prefixed: true
+  tag-listing:
+    path: r/tags
+    layout: tag-list
   listing:
     path: r
     layout: article-list
