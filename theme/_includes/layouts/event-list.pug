@@ -1,63 +1,37 @@
 extends ../base.pug
 
 block content
-  section.site-blog
-    .container
-      .row
-        .col-12
-          .section-title
-            h2 Events
-      if pagination.items.length
-        -
-          const formatDate = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-          const eventGroups = [];
-          const groupsByMonth = new Map();
-          for (const event of pagination.items) {
-            const startDate = new Date(event.data.startDate + "T00:00:00");
-            const monthKey = startDate.getFullYear() * 12 + startDate.getMonth();
-            let group = groupsByMonth.get(monthKey);
-            if (!group) {
-              group = {
-                title: startDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
-                events: [],
-              };
-              groupsByMonth.set(monthKey, group);
-              eventGroups.push(group);
-            }
-            group.events.push(event);
-          }
-        each group in eventGroups
-          .row
-            .col-12
-              .section-title
-                h3= group.title
-          .row
-            each event in group.events
-              - const title = event.data.title || event.fileSlug
-              - const coverPicture = event.data["cover-picture"] || "/assets/images/blog/blog-post-01.jpg"
-              .col-lg-4.col-md-6
-                article.site-blog-post
-                  .site-blog-post-thumb
-                    a(href=event.url)
-                      img(src=coverPicture alt=title loading="lazy")
-                  .site-blog-post-content
-                    span.event-date-range
-                      time(datetime=event.data.startDate)= formatDate(event.data.startDate)
-                      |  – 
-                      time(datetime=event.data.endDate)= formatDate(event.data.endDate)
-                    h3
-                      a(href=event.url)= title
-                    a.read-more(href=event.url) View event
-      else
-        .row
-          .col-12
-            p No events found.
+  - const events = [...(pagination.items || [])].sort((a, b) => new Date(a.data.startDate || 0) - new Date(b.data.startDate || 0))
+  - const formatDate = (value) => value ? new Date(value + "T00:00:00") : null
+  section.archive-page.shell
+    header.page-intro
+      p.eyebrow Gatherings
+      h1 Good things, together.
+      p.page-description Workshops, open studios, and small occasions to meet.
 
-      if pagination.href.previous || pagination.href.next
-        .row
-          .col-12
-            nav.d-flex.justify-content-between.mt-4(aria-label="Pagination")
-              if pagination.href.previous
-                a.btn.btn-secondary(href=pagination.href.previous) Previous
-              if pagination.href.next
-                a.btn.btn-primary(href=pagination.href.next) Next
+    if events.length
+      .post-grid
+        each event in events
+          - const eventTitle = event.data.title || event.fileSlug.replace(/-/g, " ")
+          - const start = formatDate(event.data.startDate)
+          - const coverPicture = event.data["cover-picture"]
+          article.post-card
+            if coverPicture
+              a.post-card-image(href=event.url tabindex="-1" aria-hidden="true")
+                img(src=coverPicture alt="" loading="lazy")
+            .post-card-body
+              if start
+                time.post-date(datetime=start.toISOString().slice(0, 10))= start.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+              h2
+                a(href=event.url)= eventTitle
+              p.post-author A Fieldnotes gathering
+              a.text-link(href=event.url aria-label=`View ${eventTitle}`) View event <span aria-hidden="true">↗</span>
+    else
+      p.empty-state No events are scheduled yet.
+
+    if pagination.href.previous || pagination.href.next
+      nav.pagination(aria-label="Event pages")
+        if pagination.href.previous
+          a.button.button-secondary(href=pagination.href.previous) ← Earlier events
+        if pagination.href.next
+          a.button.button-secondary(href=pagination.href.next) More events →

@@ -1,27 +1,30 @@
 ---
-tags:
-  - hello
-  - change
-date: 2026-03-25 10:00:00
-hero:
-  subTitle: "WE WORK HARD, WE PLAY HARD"
-  title:
-    firstPara: "We’re a Design Studio"
-    secondPara: "That Believes In Great Ideas"
-  seeWorkBtn:
-    text: "See Our Works"
-    link: "#project"
-  connectBtn: 
-    text: "Connect with us"
-    link: "contact"
-
-portfolio:
-  subTitle: "OUR RECENT WORKS"
-  title: "Crafting experiences and seeking to make the complex clear & beautiful."
-  seeAllbtn:
-    link: "portfolio"
-    text: "MORE WORKS"
+layout: layouts/home.pug
 ---
+
+```component
+name: home-hero
+eyebrow: Independent notes for curious minds
+title: A little room for
+emphasis: big ideas.
+description: Fieldnotes is a journal about design, culture, and noticing the good stuff hiding in everyday life.
+buttonText: Find your next read
+buttonLink: /r/
+```
+
+```component
+name: featured-story
+eyebrow: Just published
+linkText: Read the story
+```
+
+```component
+name: latest-posts
+eyebrow: From the journal
+title: Freshly noted
+linkText: View all stories
+count: 3
+```
 
 ```component
 name: photo-gallery
@@ -47,24 +50,4 @@ photos:
     alt: Color swatches arranged in a fan
     caption: Exploring a color palette
 ```
-
-# Some markdown
-
-qsjdh qsdlj hjlqdsd jhljh [^1] lkqsjdhlkjq dhlkjqshd [^2]
-
-sqjdhlkjqsdhlqs
-
-qskljdlkjqsdklqshd
-qskljdlkjqsdklqshd
-
-qskljdlkjqsdklqshd [^1]
-qskljdlkjqsdklqshdv
-
-qmlsjkdhlkqjsdhlkjqshdlkqjsdhlkjqshlkjdl djkhqs d [^3]
-
-qmskldjmlkqsjdmlkqsjmlkqsjmlkdsjq
-
-[^1]: Footnote 1
-[^2]: Foonote with **bold**
-[^3]: Number 3
 

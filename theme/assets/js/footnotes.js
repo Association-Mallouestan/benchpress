@@ -3,10 +3,9 @@
   "use strict";
 
   var svgNamespace = 'http://www.w3.org/2000/svg';
-  var connectorIndex = 0;
 
   function initializeMarginFootnotes() {
-    var containers = document.querySelectorAll('.article-body, .page-content');
+    var containers = document.querySelectorAll('.article-content, .article-body, .page-content');
     var groups = [];
 
     for (var containerIndex = 0; containerIndex < containers.length; containerIndex++) {
@@ -22,6 +21,7 @@
         var noteId = reference.getAttribute('href').slice(1);
         var note = document.getElementById(noteId);
         if (!note || !footnotes.contains(note)) continue;
+        reference.setAttribute('aria-expanded', 'false');
 
         var pair = findNotePair(notePairs, note);
         if (!pair) {
@@ -40,7 +40,12 @@
       if (notePairs.length) {
         container.classList.add('has-margin-footnotes');
         var connectors = createConnectors(container, notePairs);
-        groups.push({ container: container, notePairs: notePairs, connectors: connectors });
+        groups.push({
+          container: container,
+          notePairs: notePairs,
+          connectors: connectors,
+          originalPaddingBottom: window.getComputedStyle(container).paddingBottom
+        });
       }
     }
 
@@ -52,6 +57,11 @@
       window.addEventListener('resize', function() {
         positionMarginFootnotes(groups);
       });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() {
+          positionMarginFootnotes(groups);
+        });
+      }
     }
   }
 
@@ -61,34 +71,12 @@
     var svg = document.createElementNS(svgNamespace, 'svg');
     svg.setAttribute('class', 'footnote-connectors');
     svg.setAttribute('aria-hidden', 'true');
-    var definitions = document.createElementNS(svgNamespace, 'defs');
-    svg.appendChild(definitions);
 
     for (var index = 0; index < notePairs.length; index++) {
       var pair = notePairs[index];
-      var gradientId = 'footnote-connector-gradient-' + (++connectorIndex);
-      var gradient = document.createElementNS(svgNamespace, 'linearGradient');
-      gradient.setAttribute('id', gradientId);
-      gradient.setAttribute('gradientUnits', 'userSpaceOnUse');
-      pair.gradient = gradient;
-
-      var color = window.getComputedStyle(pair.note).borderLeftColor;
-      var start = document.createElementNS(svgNamespace, 'stop');
-      start.setAttribute('offset', '0');
-      start.setAttribute('stop-color', color);
-      start.setAttribute('stop-opacity', '1');
-      var end = document.createElementNS(svgNamespace, 'stop');
-      end.setAttribute('offset', '1');
-      end.setAttribute('stop-color', color);
-      end.setAttribute('stop-opacity', '0');
-      gradient.appendChild(start);
-      gradient.appendChild(end);
-      definitions.appendChild(gradient);
-
       var path = document.createElementNS(svgNamespace, 'path');
       path.setAttribute('class', 'footnote-connector');
       path.setAttribute('pathLength', '1');
-      path.setAttribute('stroke', 'url(#' + gradientId + ')');
       svg.appendChild(path);
       pair.connector = path;
       pair.container = container;
@@ -128,22 +116,39 @@
     pair.note.addEventListener('mouseleave', function() {
       scheduleNoteHide(pair);
     });
+    pair.note.addEventListener('focusin', function() {
+      showNote(pair);
+    });
+    pair.note.addEventListener('focusout', function() {
+      scheduleNoteHide(pair);
+    });
   }
 
   function showNote(pair, reference) {
     window.clearTimeout(pair.hideTimer);
     if (reference) pair.activeReference = reference;
     if (!pair.activeReference) pair.activeReference = pair.references[0];
+    updateReferenceState(pair, true);
     pair.note.classList.add('is-active');
     pair.connector.classList.add('is-active');
     updatePairConnector(pair);
+  }
+
+  function updateReferenceState(pair, isExpanded) {
+    for (var index = 0; index < pair.references.length; index++) {
+      var isActiveReference = pair.references[index] === pair.activeReference;
+      pair.references[index].setAttribute(
+        'aria-expanded',
+        isExpanded && isActiveReference ? 'true' : 'false'
+      );
+    }
   }
 
   // Delay hiding briefly so the pointer can move from the reference into the margin note.
   function scheduleNoteHide(pair) {
     window.clearTimeout(pair.hideTimer);
     pair.hideTimer = window.setTimeout(function() {
-      var stillActive = pair.note.matches(':hover');
+      var stillActive = pair.note.matches(':hover') || pair.note.contains(document.activeElement);
       for (var index = 0; index < pair.references.length; index++) {
         var reference = pair.references[index];
         if (reference.matches(':hover') || reference === document.activeElement) {
@@ -154,6 +159,7 @@
       if (!stillActive) {
         pair.note.classList.remove('is-active');
         pair.connector.classList.remove('is-active');
+        updateReferenceState(pair, false);
         pair.activeReference = null;
       }
     }, 180);
@@ -161,11 +167,14 @@
 
   // Keep the notes in reference order and push each one below the preceding note.
   function positionMarginFootnotes(groups) {
-    var isDesktop = window.matchMedia('(min-width: 1200px)').matches;
+    var isDesktop = window.matchMedia('(min-width: 1280px)').matches;
     for (var groupIndex = 0; groupIndex < groups.length; groupIndex++) {
       var group = groups[groupIndex];
       var containerRect = group.container.getBoundingClientRect();
       var nextAvailableTop = 0;
+      var currentPadding = parseFloat(window.getComputedStyle(group.container).paddingBottom) || 0;
+      var contentHeight = Math.max(containerRect.height - currentPadding, 0);
+      var basePadding = parseFloat(group.originalPaddingBottom) || 0;
 
       for (var pairIndex = 0; pairIndex < group.notePairs.length; pairIndex++) {
         var pair = group.notePairs[pairIndex];
@@ -181,14 +190,30 @@
         nextAvailableTop = noteTop + pair.note.offsetHeight + 12;
       }
 
-      updateConnectors(group, containerRect, isDesktop);
+      if (isDesktop) {
+        var extraPadding = Math.max(0, nextAvailableTop + 12 - contentHeight - basePadding);
+        group.container.style.paddingBottom = basePadding + extraPadding + 'px';
+      } else {
+        group.container.style.paddingBottom = group.originalPaddingBottom;
+      }
+
+      updateConnectors(group, group.container.getBoundingClientRect(), isDesktop);
     }
   }
 
   function updateConnectors(group, containerRect, isDesktop) {
     var svg = group.connectors;
-    var width = Math.max(containerRect.width, 1);
-    var height = Math.max(containerRect.height, 1);
+    var width = containerRect.width;
+    var height = containerRect.height;
+    if (isDesktop) {
+      for (var pairIndex = 0; pairIndex < group.notePairs.length; pairIndex++) {
+        var noteRect = group.notePairs[pairIndex].note.getBoundingClientRect();
+        width = Math.max(width, noteRect.right - containerRect.left);
+        height = Math.max(height, noteRect.bottom - containerRect.top);
+      }
+    }
+    width = Math.max(width, 1);
+    height = Math.max(height, 1);
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
@@ -214,10 +239,6 @@
     var endY = referenceRect.top + referenceRect.height / 2 - containerRect.top;
     var curve = Math.max((startX - endX) * 0.35, 24);
 
-    pair.gradient.setAttribute('x1', startX);
-    pair.gradient.setAttribute('y1', startY);
-    pair.gradient.setAttribute('x2', endX);
-    pair.gradient.setAttribute('y2', endY);
     pair.connector.setAttribute(
       'd',
       'M ' + startX + ' ' + startY +

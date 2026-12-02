@@ -1,16 +1,13 @@
-section.photo-gallery.container.py-5(aria-labelledby="photo-gallery-title")
-  .row
-    .col-12.text-center.mb-4
-      h2#photo-gallery-title= title
-      p= description
-  .row
+section.photo-gallery.shell(aria-labelledby="photo-gallery-title")
+  h2#photo-gallery-title= title
+  p= description
+  ul.photo-gallery-list
     each photo in photos
-      .col-sm-6.col-lg-4.mb-4.photo-gallery-item
-        figure.photo-gallery-card.h-100
-          .photo-gallery-image
-            img.img-fluid(
-              src=photo.src
-              alt=photo.alt
-              loading="lazy"
-            )
-          figcaption.photo-gallery-caption.mt-2.text-center= photo.caption
+      li.photo-gallery-item
+        figure.photo-gallery-card
+          img.photo-gallery-image(
+            src=photo.src
+            alt=photo.alt
+            loading="lazy"
+          )
+          figcaption.photo-gallery-caption= photo.caption

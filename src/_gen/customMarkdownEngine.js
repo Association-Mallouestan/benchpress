@@ -48,7 +48,10 @@ export default async function(eleventyConfig) {
                 );
             }
 
-            return pug.renderFile(path.join(componentDirectory, pugFiles[0]), locals);
+            return pug.renderFile(path.join(componentDirectory, pugFiles[0]), {
+                collections: env?.collections ?? {},
+                ...locals,
+            });
         };
     });
 }

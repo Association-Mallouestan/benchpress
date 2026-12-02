@@ -1,36 +1,36 @@
 extends ../base.pug
 
 block content
-  section.site-blog
-    .container
-      .row
-        .col-12
-          .section-title
-            h2 Articles
-      if pagination.items.length
-        .row
-          each article in pagination.items
-            - const title = article.data.title || (article.data.hero && article.data.hero.title && article.data.hero.title.firstPara) || article.fileSlug
-            - const coverPicture = article.data["cover-picture"] || "/assets/images/blog/blog-post-01.jpg"
-            .col-lg-4.col-md-6
-              article.site-blog-post
-                .site-blog-post-thumb
-                  a(href=article.url)
-                    img(src=coverPicture alt=title loading="lazy")
-                .site-blog-post-content
-                  h3
-                    a(href=article.url)= title
-                  a.read-more(href=article.url) Read more
-      else
-        .row
-          .col-12
-            p No articles found.
+  - const articles = [...(pagination.items || [])].sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0))
+  section.archive-page.shell
+    header.page-intro
+      p.eyebrow The journal
+      h1 Ideas worth keeping.
+      p.page-description Notes on design, culture, and the details that make a life.
 
-      if pagination.href.previous || pagination.href.next
-        .row
-          .col-12
-            nav.d-flex.justify-content-between.mt-4(aria-label="Pagination")
-              if pagination.href.previous
-                a.btn.btn-secondary(href=pagination.href.previous) Previous
-              if pagination.href.next
-                a.btn.btn-primary(href=pagination.href.next) Next
+    if articles.length
+      .post-grid
+        each article in articles
+          - const articleTitle = article.data.title || article.fileSlug.replace(/-/g, " ")
+          - const published = article.data.date ? new Date(article.data.date) : null
+          - const coverPicture = article.data["cover-picture"]
+          article.post-card
+            if coverPicture
+              a.post-card-image(href=article.url tabindex="-1" aria-hidden="true")
+                img(src=coverPicture alt="" loading="lazy")
+            .post-card-body
+              if published
+                time.post-date(datetime=published.toISOString().slice(0, 10))= published.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+              h2
+                a(href=article.url)= articleTitle
+              p.post-author= article.data.author || "Fieldnotes"
+              a.text-link(href=article.url aria-label=`Read ${articleTitle}`) Read story <span aria-hidden="true">↗</span>
+    else
+      p.empty-state No stories yet. Check back soon.
+
+    if pagination.href.previous || pagination.href.next
+      nav.pagination(aria-label="Journal pages")
+        if pagination.href.previous
+          a.button.button-secondary(href=pagination.href.previous) ← Newer stories
+        if pagination.href.next
+          a.button.button-secondary(href=pagination.href.next) Older stories →

@@ -1,20 +1,23 @@
 extends ../base.pug
 
 block content
-  article.site-blog.details
-    .container
-      .row
-        .col-lg-10.mx-auto
-          .site-blog-details
-            header.article-header
-              h1.blog-title= title
-              p.article-meta.text-muted
-                span= author || "Le Mallouestan"
-                |  · 
-                time(datetime=page.date.toISOString())= page.date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-            - const coverPicture = locals["cover-picture"]
-            if coverPicture
-              .feature-image
-                img(src=coverPicture alt=title)
-            .article-body
-              != content
+  - const articleTitle = title || page.fileSlug.replace(/-/g, " ")
+  - const published = date ? new Date(date) : null
+  article.article-page
+    header.article-header.shell--narrow
+      a.back-link(href="/r/") ← Back to the journal
+      p.eyebrow Journal
+      h1= articleTitle
+      .article-byline
+        if author
+          span= author
+        if published
+          time(datetime=published.toISOString().slice(0, 10))= published.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+    - const coverPicture = locals["cover-picture"]
+    if coverPicture
+      figure.article-cover.shell
+        img(src=coverPicture alt=articleTitle)
+    .article-content.shell--narrow.prose
+      != content
+    footer.article-footer.shell--narrow
+      a.back-link(href="/r/") ← More stories

@@ -1,123 +1,60 @@
 doctype html
-html(lang="zxx")
+html(lang="en")
   head
     meta(charset="utf-8")
-    title Le Mallouestan - #{title}
-    meta(name="generator" content="Eleventy")
-    // Meta For No Index
-    meta(name="robots" content="noindex, Nofollow, Noimageindex")
-
-    // mobile responsive meta
     meta(name="viewport" content="width=device-width, initial-scale=1")
-    meta(name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1")
-
-    // Slick Carousel
-    link(rel="stylesheet" href="/assets/theme/vendor/slick/slick.css")
-    link(rel="stylesheet" href="/assets/theme/vendor/slick/slick-theme.css")
-    // Font Awesome
-    link(rel="stylesheet" href="/assets/theme/vendor/font-awesome/css/font-awesome.min.css")
-    // Bootstrap
-    link(rel="stylesheet" href="/assets/theme/vendor/bootstrap/bootstrap.min.css")
-    // Stylesheets
+    meta(name="theme-color" content="#f5f4ef")
+    title= title ? `${title} | Fieldnotes` : "Fieldnotes — A journal for curious minds"
     link(href="/assets/theme/css/style.css" rel="stylesheet")
-
-    // Favicon
-    link(rel="shortcut icon" href="/assets/theme/images/favIcon.png" type="image/x-icon")
-    link(rel="icon" href="/assets/theme/images/favIcon.png" type="image/x-icon")
+    script(src="/assets/theme/js/footnotes.js" defer)
+    script(src="/assets/theme/js/service-worker-loader.js" defer)
+    script(src="/assets/front/register-service-worker.js" defer)
 
   body
-    block navbar
-      nav.navbar.navbar-expand-lg.site-navigation
-        .container
-          a.navbar-brand(href="/")
-            img(src=nav.navLogo alt="nav-logo")
-          button.navbar-toggler.collapsed(type="button" data-toggle="collapse" data-target="#sitenavbar")
-            span.icon-bar
-            span.icon-bar
-            span.icon-bar
+    #precache-loader.site-loader(hidden aria-hidden="true")
+      .site-loader-panel
+        .loader-visual(aria-hidden="true")
+          .loader-orbit
+          .loader-core F
+        p.loader-eyebrow First visit setup
+        h2 Making room for reading.
+        p#precache-message.loader-message(aria-live="polite" aria-atomic="true") Preparing your pages and essentials for a faster, offline-friendly visit.
+        .loader-progress(
+          id="precache-progress"
+          role="progressbar"
+          aria-label="Preparing pages for offline reading"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        )
+          .loader-progress-track
+            span#precache-progress-fill
+        .loader-progress-meta
+          span#precache-count Starting cache…
+          span#precache-percent 0%
+        p.loader-footnote Stay here for a moment. We’ll take you straight in.
 
-          #sitenavbar.collapse.navbar-collapse
-            ul.navbar-nav.ml-auto.main-nav
-              each navLink in nav.navLinks
-                li.nav-item
-                  if navLink === "home"
-                    a.nav-link(href="/")= navLink.charAt(0).toUpperCase() + navLink.slice(1)
-                  else
-                    a.nav-link(href="/" + navLink)= navLink.charAt(0).toUpperCase() + navLink.slice(1)
-              li.nav-item
-                a.nav-link.btn.btn-sm.btn-primary.btn-sm-rounded(href="/" + nav.navBtnLink)
-                  span.btn-area
-                    span(data-text=nav.navBtnText)= nav.navBtnText
+    a.skip-link(href="#main-content") Skip to content
 
-    block content
-      != content
+    header.site-header
+      .shell.header-inner
+        a.brand(href="/" aria-label="Fieldnotes home")
+          span.brand-mark F
+          span.brand-name Fieldnotes
+        nav.site-nav(aria-label="Main navigation")
+          a(href="/") Home
+          a(href="/r/") Journal
+          a(href="/events/") Events
+        a.header-link(href="/r/") Explore stories
 
-    block workTogether
-      section.site-cta
-        .container
-          .row
-            .col-12.text-center
-              h1.site-cta-title= workTogether.heading
-              ul.site-cta-buttons
-                li
-                  a.btn.btn-secondary(href="/" + workTogether.submitBtn.btnLink)
-                    span.btn-area
-                      span(data-text=workTogether.submitBtn.btnText)= workTogether.submitBtn.btnText
-                li
-                  a.btn.btn-primary(href="/" + workTogether.convBtn.btnLink)
-                    span.btn-area
-                      span(data-text=workTogether.convBtn.btnText)= workTogether.convBtn.btnText
+    main#main-content
+      block content
+        != content
 
-    block footer
-      footer.site-footer
-        .container
-          .row
-            .col-12
-              .site-footer-logo
-                a(href="/")
-                  img(src=footer.footerLogo alt="logo-footer")
-            .col-lg-3.col-md-6
-              .site-footer-widget
-                h5.site-footer-widget-title= footer.contactsHeading
-                p.site-footer-widget-description
-                  each contactInfo in footer.contactsInfo
-                    a(href=contactInfo.link)= contactInfo.text
-                    br
-            .col-lg-2.col-md-6
-              .site-footer-widget
-                h5.site-footer-widget-title= footer.siteMapHeading
-                ul.site-footer-widget-links
-                  each siteMap in footer.siteMap
-                    li
-                      a(href="/" + siteMap.link)= siteMap.text
-            .col-lg-2.col-md-6
-              .site-footer-widget
-                h5.site-footer-widget-title= footer.socialHeading
-                ul.site-footer-widget-links
-                  each socialMedia in footer.socialMedia
-                    li
-                      a(href="/" + socialMedia.link)= socialMedia.text
-            .col-lg-3.col-md-6
-              .site-footer-widget
-                h5.site-footer-widget-title= footer.brandHeading
-                p.site-footer-widget-description
-                  each brandMotto in footer.brandMotto
-                    | - #{brandMotto}
-                    br
-            .col-lg-2.col-12
-              a.site-footer-widget-top(href="#top")
-                img(src=footer.back2topIcon alt="back-to-top")
-                p= footer.customerComment
-            .col-12
-              .site-footer-copyright.text-center.my-3
-                p
-                  | Open Source Project by Cyprien Taib and Cortney Knorr
-
-    // <script src="js/vendor.js"></script>
-    script(src="/assets/theme/vendor/jQuery/jquery.min.js")
-    script(src="/assets/theme/vendor/bootstrap/bootstrap.min.js")
-    script(src="/assets/theme/js/script.js")
-    script(src="/assets/theme/js/footnotes.js")
-    // Theme-owned and optional; replace or remove this script to customize the setup UI.
-    script(src="/assets/theme/js/service-worker-status.js")
-    script(src="/assets/front/register-service-worker.js")
+    footer.site-footer
+      .shell.footer-inner
+        a.brand(href="/" aria-label="Fieldnotes home")
+          span.brand-mark F
+          span.brand-name Fieldnotes
+        p A small journal for big ideas.
+        span.footer-note © #{new Date().getFullYear()} Fieldnotes Journal

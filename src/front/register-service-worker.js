@@ -49,7 +49,10 @@
   window.addEventListener('load', function() {
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
       .then(function(registration) {
-        dispatch('registered', { scope: registration.scope });
+        dispatch('registered', {
+          scope: registration.scope,
+          initialSetup: !hadController,
+        });
       })
       .catch(function(error) {
         console.error('Service worker registration failed:', error);

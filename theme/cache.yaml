@@ -2,15 +2,9 @@ cache-prefix: mallouestan-site-
 
 precache:
   - /assets/theme/css/style.css
-  - /assets/theme/js/script.js
-  - /assets/theme/js/service-worker-status.js
+  - /assets/theme/js/footnotes.js
+  - /assets/theme/js/service-worker-loader.js
   - /assets/front/register-service-worker.js
-  - /assets/theme/vendor/bootstrap/bootstrap.min.css
-  - /assets/theme/vendor/bootstrap/bootstrap.min.js
-  - /assets/theme/vendor/font-awesome/css/font-awesome.min.css
-  - /assets/theme/vendor/jQuery/jquery.min.js
-  - /assets/theme/vendor/slick/slick.css
-  - /assets/theme/vendor/slick/slick-theme.css
 
 expiry:
   default-seconds: 3600
