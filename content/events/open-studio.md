@@ -1,12 +1,14 @@
 ---
-title: Open Studio
+title: "Open Studio: A Look Behind the Work"
 startDate: "2026-12-12"
 endDate: "2026-12-12"
 cover-picture: /assets/images/blog/blog-post-01.jpg
 ---
 
-Join us for an open day at the studio. Meet the team, explore recent work, and learn more about how we turn early ideas into thoughtful experiences.
+Spend a relaxed afternoon at the Fieldnotes Studio. Meet the people behind the projects and see how a small observation can grow into a considered piece of work.
 
-## What to expect
+## Drop in and have a look
 
-Drop in, take a look around, and bring a question or an idea you would like to discuss.
+We will have sketches, working notes, and a few recent projects out to explore. Come by between 12:00 and 4:00 pm; stay for five minutes or the whole afternoon.
+
+Demo event details: confirm the venue and any access or registration requirements before publishing.

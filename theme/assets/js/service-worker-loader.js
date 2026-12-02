@@ -12,6 +12,8 @@
   var percent = document.getElementById('precache-percent');
   var dismissTimer = null;
   var hideTimer = null;
+  var setupTimer = null;
+  var setupComplete = false;
 
   function showLoader() {
     window.clearTimeout(dismissTimer);
@@ -52,6 +54,12 @@
   function onRegistered(event) {
     if (!event.detail || !event.detail.initialSetup) return;
     showLoader();
+    window.clearTimeout(setupTimer);
+    setupTimer = window.setTimeout(function() {
+      if (setupComplete) return;
+      message.textContent = 'Setup is taking longer than expected. You can continue browsing online.';
+      hideLoader(1800);
+    }, 60000);
   }
 
   function onProgress(event) {
@@ -67,6 +75,8 @@
   function onComplete(event) {
     var detail = event.detail;
     if (!detail || !detail.initialSetup) return;
+    setupComplete = true;
+    window.clearTimeout(setupTimer);
     showLoader();
     updateProgress(detail);
     message.textContent = detail.failed > 0
@@ -77,6 +87,8 @@
   function onReady(event) {
     var detail = event.detail || {};
     if (!detail.initialSetup) return;
+    setupComplete = true;
+    window.clearTimeout(setupTimer);
     showLoader();
     progress.setAttribute('aria-valuenow', '100');
     progressFill.style.transform = 'scaleX(1)';
@@ -88,6 +100,8 @@
 
   function onError() {
     if (loader.hidden) return;
+    setupComplete = true;
+    window.clearTimeout(setupTimer);
     message.textContent = 'Offline setup could not finish. You can keep browsing online.';
     hideLoader(1800);
   }

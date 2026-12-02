@@ -1,12 +1,14 @@
 ---
-title: Community Design Workshop
+title: Make a Place Together
 startDate: "2027-01-16"
-endDate: "2027-01-17"
+endDate: "2027-01-16"
 cover-picture: /assets/images/blog/blog-post-02.jpg
 ---
 
-A two-day workshop for people interested in making their communities easier to navigate, use, and enjoy.
+An afternoon workshop for neighbors, makers, and anyone curious about how shared spaces can work better for more people.
 
-## Workshop details
+## The afternoon
 
-We will share practical methods, work through small group activities, and shape ideas into clear next steps.
+We will map the moments that make a place welcoming, compare ideas in small groups, and sketch a few practical ways to improve an everyday experience. No design background is needed; bring your questions and a willingness to listen.
+
+The session is planned for 1:00–4:00 pm at the Fieldnotes Studio. Demo event details: confirm the venue and registration information before publishing.

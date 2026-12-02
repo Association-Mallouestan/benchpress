@@ -1,14 +1,8 @@
 footerLogo: /assets/theme/images/logo-footer.png
 contactsHeading: Contact Info
 contactsInfo:
-  - link: https://goo.gl/maps/fBANt7Ns2wi6mM7cA
-    text: 713 Elmwood St. Prior Lake, MN 55372
-  - link: tel:409-896-1444
-    text: 409-896-1444
-  - link: tel:409-781-1308
-    text: 409-781-1308
-  - link: 'mailto:'
-    text: info@roxo.co
+  - link: /contact/
+    text: Visit our contact page
 siteMapHeading: Sitemap
 siteMap:
   - link: about

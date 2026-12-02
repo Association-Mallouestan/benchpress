@@ -1,8 +1,8 @@
 {
-   "name": "roxo_eleventy",
+   "name": "alpha-mallouestan-io",
    "version": "0.1.0",
    "type": "module",
-   "description": "",
+   "description": "Fieldnotes journal and events site for Association Mallouestan",
    "main": ".eleventy.js",
    "scripts": {
       "test": "echo \"Error: no test specified\" && exit 1",
@@ -12,15 +12,15 @@
    },
    "repository": {
       "type": "git",
-      "url": "git+https://github.com/Tanvir9290/Roxo_eleventy.git"
+      "url": "git+https://github.com/Association-Mallouestan/alpha.mallouestan.io.git"
    },
    "keywords": [],
    "author": "",
    "license": "ISC",
    "bugs": {
-      "url": "https://github.com/Tanvir9290/Roxo_eleventy/issues"
+      "url": "https://github.com/Association-Mallouestan/alpha.mallouestan.io/issues"
    },
-   "homepage": "https://github.com/Tanvir9290/Roxo_eleventy#readme",
+   "homepage": "https://github.com/Association-Mallouestan/alpha.mallouestan.io#readme",
    "dependencies": {
       "@11ty/eleventy": "^3.1.8",
       "@11ty/eleventy-plugin-pug": "^1.0.0",
