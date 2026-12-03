@@ -11,6 +11,9 @@ tag-listing:
     community:
       description: Stories about the people, relationships, and shared work that help communities thrive.
       hue: 148
+folder-listing:
+  path: r/folders
+  layout: folder-list
 listing:
   path: r
   layout: article-list

@@ -9,7 +9,7 @@ function validateMappingEntry(entry, filePath) {
         throw new Error(`${label} must contain a mapping object.`);
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "tag-listing", "sortBy", "index-as-root"];
+    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "tag-listing", "folder-listing", "sortBy", "index-as-root"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
@@ -89,6 +89,24 @@ function validateMappingEntry(entry, filePath) {
                     throw new Error(`${label} hue for tag "${name}" must be a number from 0 to 360.`);
                 }
             }
+        }
+    }
+
+    if (Object.hasOwn(entry, "folder-listing")) {
+        const folderListing = entry["folder-listing"];
+        if (!entry.collection) {
+            throw new Error(`${label} folder-listing requires a collection.`);
+        }
+        if (
+            !folderListing ||
+            typeof folderListing !== "object" ||
+            Array.isArray(folderListing) ||
+            typeof folderListing.path !== "string" ||
+            !folderListing.path.trim() ||
+            typeof folderListing.layout !== "string" ||
+            !folderListing.layout.trim()
+        ) {
+            throw new Error(`${label} folder-listing must define non-empty path and layout values.`);
         }
     }
 

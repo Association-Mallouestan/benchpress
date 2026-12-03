@@ -15,7 +15,7 @@ export default class Sitemap {
     };
   }
 
-  render({ collections, site, sitemapListings, sitemapTagListings }) {
+  render({ collections, site, sitemapListings, sitemapTagListings, sitemapFolderListings }) {
     const baseUrl = site.url.replace(/\/+$/, "");
     const contentUrls = collections.all
       .filter((page) => page.url && !page.data.eleventyExcludeFromCollections)
@@ -39,8 +39,11 @@ export default class Sitemap {
     const tagListingUrls = sitemapTagListings.flatMap(({ collection, path }) =>
       (collections[collection] || []).map((tag) => `/${path}/${tag.slug}/`)
     );
+    const folderListingUrls = sitemapFolderListings.flatMap(({ collection, path }) =>
+      (collections[collection] || []).map((folder) => `/${path}/${folder.slug}/`)
+    );
     const pageUrls = [...new Set(
-      [...contentUrls, ...paginationUrls, ...tagListingUrls]
+      [...contentUrls, ...paginationUrls, ...tagListingUrls, ...folderListingUrls]
         .map((url) => new URL(url, `${baseUrl}/`).href)
     )];
 

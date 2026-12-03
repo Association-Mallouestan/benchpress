@@ -5,7 +5,9 @@ import computeData, { isHttpUrl } from './src/_gen/computeData.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
 import { buildTagPages } from './src/_gen/tagging.js';
+import { buildFolderPages } from './src/_gen/foldering.js';
 import createTagListingsTemplate from './src/tag-listings.11ty.js';
+import createFolderListingsTemplate from './src/folder-listings.11ty.js';
 import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
@@ -73,8 +75,15 @@ export default async function(eleventyConfig) {
       collection: `${entry.collection}Tags`,
       path: entry["tag-listing"].path.replace(/^\/+|\/+$/g, ""),
     }));
+  const sitemapFolderListings = renderingMappings
+    .filter((entry) => entry.collection && entry["folder-listing"])
+    .map((entry) => ({
+      collection: `${entry.collection}Folders`,
+      path: entry["folder-listing"].path.replace(/^\/+|\/+$/g, ""),
+    }));
   eleventyConfig.addGlobalData("sitemapListings", sitemapListings);
   eleventyConfig.addGlobalData("sitemapTagListings", sitemapTagListings);
+  eleventyConfig.addGlobalData("sitemapFolderListings", sitemapFolderListings);
   eleventyConfig.addTemplate("sitemap.11ty.js", Sitemap);
 
   const cacheConfig = yaml.load(await readFile("theme/cache.yaml", "utf8"));
@@ -161,6 +170,27 @@ export default async function(eleventyConfig) {
         createTagListingsTemplate({
           layout: tagListing.layout,
           collection: tagCollection,
+        })
+      );
+    }
+
+    if (map["folder-listing"]) {
+      const folderListing = map["folder-listing"];
+      const folderCollection = `${map.collection}Folders`;
+      eleventyConfig.addCollection(folderCollection, (collectionApi) => {
+        const resources = collectionApi.getAll().filter((item) => {
+          const inputPath = item.inputPath.replace(/\\/g, "/");
+          return inputPath.startsWith(`./content/${map.source}/`);
+        });
+
+        return buildFolderPages(resources, folderListing.path);
+      });
+
+      eleventyConfig.addTemplate(
+        `${folderListing.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
+        createFolderListingsTemplate({
+          layout: folderListing.layout,
+          collection: folderCollection,
         })
       );
     }

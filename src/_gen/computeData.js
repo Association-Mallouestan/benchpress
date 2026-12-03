@@ -1,4 +1,5 @@
 import { getTagData, getTagNames, tagUrl } from "./tagging.js";
+import { folderUrl } from "./foldering.js";
 
 export default function computeData(mapping) {
     const getMapping = (data) => {
@@ -62,6 +63,14 @@ export function computePermalink(mapping, data) {
     });
     if (tagListing && typeof data.tagPage?.slug === "string") {
         return tagUrl(data.tagPage.name, tagListing["tag-listing"].path);
+    }
+
+    const folderListing = mapping.find((entry) => {
+        const listingPath = entry["folder-listing"]?.path?.replace(/^\/+|\/+$/g, "");
+        return listingPath && inputPath === `./content/${listingPath}/index.11ty.js`;
+    });
+    if (folderListing && typeof data.folderPage?.slug === "string") {
+        return folderUrl(data.folderPage.name, folderListing["folder-listing"].path);
     }
 
     const isListingTemplate = mapping.some((entry) => {

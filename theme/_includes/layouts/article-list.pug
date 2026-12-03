@@ -13,6 +13,11 @@ block content
           a.article-filter-chip(aria-current="page" href="/r/") All stories
           each tag in collections.articlesTags
             a.article-filter-chip(href=tag.url)= tag.name
+      if (collections.articlesFolders || []).length
+        nav.article-list-filters(aria-label="Browse course folders")
+          span.article-list-filter-label Course folders
+          each folder in collections.articlesFolders
+            a.article-filter-chip(href=folder.url)= folder.name
 
     if articles.length
       .post-grid
