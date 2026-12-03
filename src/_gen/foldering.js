@@ -1,12 +1,12 @@
 function folderNames(item) {
-    if (item.data.folder === undefined) return [];
-    if (!Array.isArray(item.data.folder)) {
-        throw new Error(`${item.inputPath} front matter folder must be a list of folder names.`);
+    if (item.data.folders === undefined) return [];
+    if (!Array.isArray(item.data.folders)) {
+        throw new Error(`${item.inputPath} front matter folders must be a list of folder names.`);
     }
 
-    return [...new Set(item.data.folder.map((folder, index) => {
+    return [...new Set(item.data.folders.map((folder, index) => {
         if (typeof folder !== "string" || !folder.trim()) {
-            throw new Error(`${item.inputPath} folder entry ${index + 1} must be a non-empty string.`);
+            throw new Error(`${item.inputPath} folders entry ${index + 1} must be a non-empty string.`);
         }
         return folder.trim();
     }))];

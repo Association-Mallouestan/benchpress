@@ -6,8 +6,8 @@ author: Fieldnotes Studio
 tags:
   - community
   - design
-folder: 
-  - course-carpentry
+folders:
+  - carpentry
 ---
 
 People notice how a place makes them feel before they can explain why. A clear sign, an open door, or a chair in the right spot can turn an unfamiliar room into somewhere they feel comfortable entering.

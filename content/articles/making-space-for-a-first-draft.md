@@ -6,6 +6,10 @@ author: Fieldnotes Studio
 tags:
   - creative practice
   - process
+folders:
+  - carpentry
+  - woodworking
+
 ---
 
 The first version of an idea is allowed to be incomplete. Its job is to make a thought visible enough for someone else to respond to it.

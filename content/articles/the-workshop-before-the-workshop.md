@@ -6,6 +6,8 @@ author: Fieldnotes Studio
 tags:
   - facilitation
   - community
+folders:
+  - woodworking
 ---
 
 A useful gathering is shaped long before the first introduction. The invitation sets expectations, the room affects who feels comfortable speaking, and the first question can either open a conversation or close it down.

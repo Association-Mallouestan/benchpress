@@ -552,6 +552,90 @@ a {
   padding-bottom: 36px;
 }
 
+.course-playlist {
+  margin-top: 48px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.course-playlist h2 {
+  margin-bottom: 18px;
+  font-family: var(--serif);
+  font-size: 28px;
+}
+
+.course-playlist-folders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.course-playlist-folder {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.course-playlist-folder[aria-selected=true] {
+  border-color: var(--accent-deep);
+  background: var(--accent);
+}
+
+.course-playlist-panel h3 {
+  margin-bottom: 2px;
+  font-size: 17px;
+}
+
+.course-playlist-count {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.course-playlist-items {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.course-playlist-items li {
+  padding: 7px 8px;
+  color: var(--muted);
+}
+
+.course-playlist-items li.is-current {
+  border-radius: 5px;
+  background: hsl(74, 70%, 91%);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.course-playlist-items a:hover,
+.course-playlist-navigation a:hover {
+  text-decoration: underline;
+}
+
+.course-playlist-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.course-playlist-panel[hidden] {
+  display: none;
+}
+
 .back-link {
   display: inline-block;
   margin-bottom: 38px;

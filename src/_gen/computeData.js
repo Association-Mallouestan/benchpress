@@ -38,6 +38,32 @@ export default function computeData(mapping) {
             );
         },
 
+        folderData: (data) => {
+            const map = getMapping(data);
+            if (!map?.collection || !map["folder-listing"]) return [];
+
+            const inputPath = data.page.inputPath.replace(/\\/g, "/");
+            const folders = data.collections?.[`${map.collection}Folders`] ?? [];
+
+            return folders.flatMap((folder) => {
+                const currentIndex = folder.resources.findIndex((resource) =>
+                    resource.inputPath.replace(/\\/g, "/") === inputPath
+                );
+                if (currentIndex === -1) return [];
+
+                return [{
+                    name: folder.name,
+                    slug: folder.slug,
+                    url: folder.url,
+                    count: folder.resources.length,
+                    resources: folder.resources,
+                    currentIndex,
+                    previous: folder.resources[currentIndex - 1] ?? null,
+                    next: folder.resources[currentIndex + 1] ?? null,
+                }];
+            });
+        },
+
         layout: (data) => {
             if (data.layout) return data.layout;
 
