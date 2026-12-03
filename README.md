@@ -2,6 +2,19 @@
 
 Benchpress builds a static site from the `content`, `config`, and `theme` directories.
 
+## Development
+
+The development image runs Eleventy and watches the theme's Sass files. From the
+Alpha site directory, start it with:
+
+```sh
+./dev.sh
+```
+
+The site is served at `http://localhost:8080`. For a project running directly in
+the Benchpress directory, `npm run dev` starts the same server and
+`npm run styles:watch` runs only the Sass watcher.
+
 ## Build with Docker
 
 Build the image from the repository root:

@@ -6,7 +6,8 @@
    "scripts": {
       "test": "echo \"Error: no test specified\" && exit 1",
       "styles": "node src/scripts/compileStyles.js",
-      "dev": "npm run styles && npx eleventy --serve",
+      "styles:watch": "node src/scripts/compileStyles.js --watch",
+      "dev": "npm run styles && node src/scripts/dev.js",
       "build": "npm run styles && eleventy"
    },
    "repository": {
