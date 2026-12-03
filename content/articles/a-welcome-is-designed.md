@@ -13,6 +13,7 @@ People notice how a place makes them feel before they can explain why. A clear s
 That welcome is rarely the work of one grand gesture. It comes from small decisions made together: where someone pauses, what they can see from the entrance, and whether the next step is easy to understand.
 
 ## Start at the threshold
+
 Make the next step visible
 Good wayfinding does more than label a destination. It gives people confidence that they are moving in the right direction. Use plain language, place information where a decision happens, and make sure signs can be read from a comfortable distance.
 

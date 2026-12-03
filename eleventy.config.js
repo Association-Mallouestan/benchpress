@@ -1,7 +1,7 @@
 import pugPlugin from "@11ty/eleventy-plugin-pug";
 import yaml from "js-yaml";
 import { readFile } from "node:fs/promises";
-import computeData from './src/_gen/computeData.js';
+import computeData, { isHttpUrl } from './src/_gen/computeData.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
 import { buildTagPages } from './src/_gen/tagging.js';
@@ -26,6 +26,36 @@ export default async function(eleventyConfig) {
   const mapping = await loadMapping();
   const passthroughMappings = mapping.filter((entry) => entry["passthrough-copy"] === true);
   const renderingMappings = mapping.filter((entry) => entry["passthrough-copy"] !== true);
+  const virtualResources = yaml.load(
+    await readFile("config/virtual.yml", "utf8")
+  );
+  if (!Array.isArray(virtualResources)) {
+    throw new Error("config/virtual.yml must contain a list of virtual resources.");
+  }
+  for (const [index, resource] of virtualResources.entries()) {
+    const label = `virtual resource ${index + 1}`;
+    if (!resource || typeof resource !== "object" || Array.isArray(resource)) {
+      throw new Error(`${label} must be an object.`);
+    }
+    if (
+      typeof resource.collection !== "string" ||
+      !renderingMappings.some((entry) => entry.collection === resource.collection)
+    ) {
+      throw new Error(`${label} must specify a collection defined in mapping.yml.`);
+    }
+    if (!isHttpUrl(resource["external-url"])) {
+      throw new Error(`${label} must specify an absolute HTTP(S) external-url.`);
+    }
+
+    const resourceMapping = renderingMappings.find(
+      (entry) => entry.collection === resource.collection
+    );
+    eleventyConfig.addTemplate(
+      `${resourceMapping.source}/virtual-external-resource-${index}.md`,
+      "",
+      resource
+    );
+  }
   const sitemapListings = renderingMappings
     .filter((entry) =>
       entry.collection &&

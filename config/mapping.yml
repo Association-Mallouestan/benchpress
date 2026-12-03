@@ -5,11 +5,11 @@
   destination: /assets/images
 
 # Rendering sources refer to folders inside content/.
-- source: articles
+- collection: articles
+  source: articles
   output: true
   permalink: /r/:slug
   layout: article
-  collection: article
   date-prefixed: true
   tag-listing:
     path: r/tags
@@ -20,11 +20,11 @@
     pagination:
       size: 12
 
-- source: events
+- collection: events
+  source: events
   output: true
   permalink: /events/:slug
   layout: event
-  collection: event
   sortBy: startDate
   listing:
     path: events

@@ -38,6 +38,13 @@ export default function computeData(mapping) {
 }
 
 export function computePermalink(mapping, data) {
+    if (Object.hasOwn(data, "external-url")) {
+        if (!isHttpUrl(data["external-url"])) {
+            throw new Error(`Invalid external-url: "${data["external-url"]}". Expected an absolute HTTP(S) URL.`);
+        }
+        return false;
+    }
+
     const inputPath = data.page.inputPath.replace(/\\/g, "/");
 
     const tagListing = mapping.find((entry) => {
@@ -68,4 +75,15 @@ export function computePermalink(mapping, data) {
     }
 
     return permalink;
+}
+
+export function isHttpUrl(value) {
+    if (typeof value !== "string") return false;
+
+    try {
+        const url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+        return false;
+    }
 }
