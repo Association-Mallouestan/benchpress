@@ -1,12 +1,13 @@
 // Eleventy injects validated values from theme/cache.yaml during the build.
 const CACHE_CONFIG = __CACHE_CONFIG__;
 const CACHE_PREFIX = CACHE_CONFIG.cachePrefix;
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const TIMESTAMP_CACHE_NAME = `${CACHE_NAME}-timestamps`;
 const DEFAULT_MAX_AGE = CACHE_CONFIG.defaultMaxAge;
 const IMAGE_MAX_AGE = CACHE_CONFIG.imageMaxAge;
 const precacheUrls = CACHE_CONFIG.precacheUrls;
 const PRECACHE_ATTEMPTS = 3;
+const MAX_SITEMAP_PAGES = 108;
 
 async function cacheResponse(cache, url, response) {
   await cache.put(url, response.clone());
@@ -69,7 +70,7 @@ async function initialCacheLoad() {
   // Pages come from the generated sitemap; images are intentionally excluded from precaching.
   try {
     const response = await fetchWithRetries("/sitemap.xml", { cache: "no-cache" });
-    pageUrls = getSitemapPageUrls(await response.text());
+    pageUrls = getSitemapPageUrls(await response.text()).slice(0, MAX_SITEMAP_PAGES);
   } catch (error) {
     console.error("Could not load sitemap for precaching:", error);
     failedCount += 1;

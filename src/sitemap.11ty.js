@@ -19,7 +19,16 @@ export default class Sitemap {
     const baseUrl = site.url.replace(/\/+$/, "");
     const contentUrls = collections.all
       .filter((page) => page.url && !page.data.eleventyExcludeFromCollections)
-      .map((page) => page.url);
+      .map((page) => {
+        const date = page.data.date ?? page.data.startDate;
+        const timestamp = date == null ? 0 : new Date(date).getTime();
+        return {
+          url: page.url,
+          timestamp: Number.isFinite(timestamp) ? timestamp : 0,
+        };
+      })
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .map(({ url }) => url);
     const paginationUrls = sitemapListings.flatMap(({ collection, path, pageSize }) => {
       const pageCount = Math.ceil((collections[collection] || []).length / pageSize);
       return Array.from(
