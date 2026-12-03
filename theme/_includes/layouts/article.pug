@@ -3,7 +3,8 @@ extends ../base.pug
 block content
   - const articleTitle = title || page.fileSlug.replace(/-/g, " ")
   - const published = date ? new Date(date) : null
-  article.article-page
+  - const tagHue = tagData.find((tag) => Number.isFinite(tag.metadata.hue))?.metadata.hue
+  article.article-page(class=tagHue !== undefined ? "has-tag-hue" : null style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null)
     header.article-header.shell--narrow
       a.back-link(href="/r/") ← Back to the journal
       p.eyebrow Journal

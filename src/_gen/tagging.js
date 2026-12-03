@@ -27,7 +27,15 @@ export function tagUrl(tag, listingPath) {
     return `/${path}/${tagSlug(tag)}/`;
 }
 
-export function buildTagPages(articles, collectionName, listingPath) {
+export function getTagData(tags, collectionName, tagMetadata = {}) {
+    return getTagNames(tags, collectionName).map((name) => ({
+        name,
+        slug: tagSlug(name),
+        metadata: tagMetadata[name] ?? {},
+    }));
+}
+
+export function buildTagPages(articles, collectionName, listingPath, tagMetadata = {}) {
     const pages = new Map();
 
     for (const article of articles) {
@@ -51,6 +59,7 @@ export function buildTagPages(articles, collectionName, listingPath) {
         .map((page) => ({
             ...page,
             url: tagUrl(page.name, listingPath),
+            metadata: tagMetadata[page.name] ?? {},
             articles: page.articles.sort((left, right) =>
                 new Date(right.data.date || 0) - new Date(left.data.date || 0)
             ),

@@ -1,4 +1,4 @@
-import { getTagNames, tagUrl } from "./tagging.js";
+import { getTagData, getTagNames, tagUrl } from "./tagging.js";
 
 export default function computeData(mapping) {
     const getMapping = (data) => {
@@ -26,6 +26,15 @@ export default function computeData(mapping) {
                 name,
                 url: tagUrl(name, tagListing.path),
             }));
+        },
+
+        tagData: (data) => {
+            const map = getMapping(data);
+            return getTagData(
+                data.tags,
+                map?.collection,
+                map?.["tag-listing"]?.tags
+            );
         },
 
         layout: (data) => {

@@ -42,7 +42,7 @@ export default async function(eleventyConfig) {
       typeof resource.collection !== "string" ||
       !renderingMappings.some((entry) => entry.collection === resource.collection)
     ) {
-      throw new Error(`${label} must specify a collection defined in mapping.yml.`);
+      throw new Error(`${label} must specify a collection defined in config/mappings/.`);
     }
     if (!isHttpUrl(resource["external-url"])) {
       throw new Error(`${label} must specify an absolute HTTP(S) external-url.`);
@@ -153,7 +153,7 @@ export default async function(eleventyConfig) {
           return inputPath.startsWith(`./content/${map.source}/`);
         });
 
-        return buildTagPages(articles, map.collection, tagListing.path);
+        return buildTagPages(articles, map.collection, tagListing.path, tagListing.tags);
       });
 
       eleventyConfig.addTemplate(

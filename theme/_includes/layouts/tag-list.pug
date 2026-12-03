@@ -2,11 +2,12 @@ extends ../base.pug
 
 block content
   - const articles = tagPage.articles || []
-  section.archive-page.shell
+  - const tagHue = tagPage.metadata.hue
+  section.archive-page.shell(class=tagHue !== undefined ? "has-tag-hue" : null style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null)
     header.page-intro
       p.eyebrow Tag archive
       h1= tagPage.name
-      p.page-description Stories filed under this tag.
+      p.page-description= tagPage.metadata.description || "Stories filed under this tag."
 
     if articles.length
       .post-grid

@@ -6,7 +6,7 @@ precache:
   - /assets/theme/js/service-worker-loader.js
   - /assets/front/register-service-worker.js
 
-# Cache all pages in these mapping.yml collections in addition to sitemap pages.
+# Cache all pages in these configured collections in addition to sitemap pages.
 # Example: [articles, events]
 collections:
   - pages

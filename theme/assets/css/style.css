@@ -452,6 +452,13 @@ a {
   padding-block: 85px 110px;
 }
 
+.archive-page.has-tag-hue .page-intro {
+  padding: 24px;
+  border-top: 4px solid hsl(var(--tag-hue), 38%, 44%);
+  border-radius: 8px;
+  background: hsl(var(--tag-hue), 45%, 97%);
+}
+
 .page-intro {
   max-width: 660px;
   margin-bottom: 52px;
@@ -527,6 +534,18 @@ a {
 
 .article-page {
   padding-block: 58px 100px;
+}
+
+.article-page.has-tag-hue .article-header {
+  padding: 20px 24px 36px;
+  border-top: 4px solid hsl(var(--tag-hue), 38%, 44%);
+  border-radius: 8px;
+  background: hsl(var(--tag-hue), 45%, 97%);
+}
+
+.article-page.has-tag-hue .article-header .eyebrow,
+.article-page.has-tag-hue .back-link {
+  color: hsl(var(--tag-hue), 38%, 35%);
 }
 
 .article-header {
