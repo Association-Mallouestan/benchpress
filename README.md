@@ -59,3 +59,6 @@ is optional and defaults to `http://localhost/`.
 Event mappings can set `date-split` to a date field and add a `past-listing`.
 The primary listing then contains events dated today or later; the past listing
 contains earlier events, newest first. Both event listings are grouped by month.
+
+Collection mappings can set `sortBy` to a data field and `sortOrder` to `asc` or
+`desc` (ascending is the default). Date fields are sorted chronologically.

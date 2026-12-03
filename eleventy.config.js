@@ -277,9 +277,31 @@ export default async function(eleventyConfig) {
         });
 
         if (map.sortBy) {
-          items.sort((a, b) =>
-            String(a.data[map.sortBy] ?? "").localeCompare(String(b.data[map.sortBy] ?? ""))
-          );
+          const direction = map.sortOrder === "desc" ? -1 : 1;
+          items.sort((a, b) => {
+            const left = a.data[map.sortBy];
+            const right = b.data[map.sortBy];
+            const compareAsDates =
+              map.sortBy === "date" ||
+              left instanceof Date ||
+              right instanceof Date;
+            if (compareAsDates) {
+              const leftDate = left instanceof Date
+                ? left.getTime()
+                : typeof left === "string" && left.trim()
+                  ? new Date(left).getTime()
+                  : Number.NaN;
+              const rightDate = right instanceof Date
+                ? right.getTime()
+                : typeof right === "string" && right.trim()
+                  ? new Date(right).getTime()
+                  : Number.NaN;
+              if (Number.isFinite(leftDate) && Number.isFinite(rightDate)) {
+                return direction * (leftDate - rightDate);
+              }
+            }
+            return direction * String(left ?? "").localeCompare(String(right ?? ""));
+          });
         }
 
         return items;

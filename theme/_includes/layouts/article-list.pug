@@ -1,7 +1,7 @@
 extends ../base.pug
 
 block content
-  - const articles = [...(pagination.items || [])].sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0))
+  - const articles = pagination.items || []
   section.archive-page.shell
     header.page-intro
       p.eyebrow The journal

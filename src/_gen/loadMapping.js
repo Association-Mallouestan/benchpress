@@ -9,7 +9,7 @@ function validateMappingEntry(entry, filePath) {
         throw new Error(`${label} must contain a mapping object.`);
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "past-listing", "date-split", "tag-listing", "folder-listing", "sortBy", "index-as-root"];
+    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "past-listing", "date-split", "tag-listing", "folder-listing", "sortBy", "sortOrder", "index-as-root"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
@@ -19,6 +19,15 @@ function validateMappingEntry(entry, filePath) {
     }
     if (Object.hasOwn(entry, "index-as-root") && typeof entry["index-as-root"] !== "boolean") {
         throw new Error(`${label} index-as-root must be a boolean.`);
+    }
+    if (Object.hasOwn(entry, "sortBy") && (typeof entry.sortBy !== "string" || !entry.sortBy.trim())) {
+        throw new Error(`${label} sortBy must be a non-empty field name.`);
+    }
+    if (
+        Object.hasOwn(entry, "sortOrder") &&
+        (!entry.sortBy || !["asc", "desc"].includes(entry.sortOrder))
+    ) {
+        throw new Error(`${label} sortOrder must be "asc" or "desc" and requires sortBy.`);
     }
     if (Object.hasOwn(entry, "date-split")) {
         if (typeof entry["date-split"] !== "string" || !entry["date-split"].trim() || !entry.collection) {
