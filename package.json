@@ -1,9 +1,8 @@
 {
-   "name": "alpha-mallouestan-io",
+   "name": "benchpress",
    "version": "0.1.0",
    "type": "module",
-   "description": "Fieldnotes journal and events site for Association Mallouestan",
-   "main": ".eleventy.js",
+   "description": "Build static sites from content, config, and theme inputs.",
    "scripts": {
       "test": "echo \"Error: no test specified\" && exit 1",
       "styles": "node src/scripts/compileStyles.js",
@@ -12,15 +11,15 @@
    },
    "repository": {
       "type": "git",
-      "url": "git+https://github.com/Association-Mallouestan/alpha.mallouestan.io.git"
+      "url": "git+https://github.com/Association-Mallouestan/benchpress.git"
    },
    "keywords": [],
    "author": "",
    "license": "ISC",
    "bugs": {
-      "url": "https://github.com/Association-Mallouestan/alpha.mallouestan.io/issues"
+      "url": "https://github.com/Association-Mallouestan/benchpress/issues"
    },
-   "homepage": "https://github.com/Association-Mallouestan/alpha.mallouestan.io#readme",
+   "homepage": "https://github.com/Association-Mallouestan/benchpress#readme",
    "dependencies": {
       "@11ty/eleventy": "^3.1.8",
       "@11ty/eleventy-plugin-pug": "^1.0.0",

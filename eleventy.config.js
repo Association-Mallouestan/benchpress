@@ -22,7 +22,7 @@ export default async function(eleventyConfig) {
 
   eleventyConfig.addDataExtension("yml", yaml.load);
   eleventyConfig.addGlobalData("site", {
-    url: new URL(process.env.SITE_URL || "https://alpha.mallouestan.io").origin,
+    url: new URL(process.env.SITE_URL || "http://localhost/").origin,
   });
 
   // Add dynamic mapping and layout data
