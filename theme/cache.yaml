@@ -6,6 +6,14 @@ precache:
   - /assets/theme/js/service-worker-loader.js
   - /assets/front/register-service-worker.js
 
+# Cache all pages in these mapping.yml collections in addition to sitemap pages.
+# Example: [articles, events]
+collections:
+  - pages
+
+# Maximum number of URLs taken from the sitemap for precaching.
+sitemap-page-limit: 108
+
 expiry:
   default-seconds: 3600
   images-seconds: 432000

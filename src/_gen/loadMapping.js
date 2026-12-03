@@ -8,7 +8,7 @@ function validateMapping(mapping) {
         throw new Error("mapping.yml must contain a list of mapping entries.");
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "tag-listing", "sortBy"];
+    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "tag-listing", "sortBy", "index-as-root"];
 
     for (const [index, entry] of mapping.entries()) {
         const label = `mapping entry ${index + 1}`;
@@ -20,6 +20,9 @@ function validateMapping(mapping) {
         }
         if (Object.hasOwn(entry, "passthrough-copy") && typeof entry["passthrough-copy"] !== "boolean") {
             throw new Error(`${label} passthrough-copy must be a boolean.`);
+        }
+        if (Object.hasOwn(entry, "index-as-root") && typeof entry["index-as-root"] !== "boolean") {
+            throw new Error(`${label} index-as-root must be a boolean.`);
         }
 
         if (entry["passthrough-copy"] === true) {

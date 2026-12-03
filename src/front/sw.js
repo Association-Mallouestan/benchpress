@@ -1,13 +1,14 @@
 // Eleventy injects validated values from theme/cache.yaml during the build.
 const CACHE_CONFIG = __CACHE_CONFIG__;
 const CACHE_PREFIX = CACHE_CONFIG.cachePrefix;
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const TIMESTAMP_CACHE_NAME = `${CACHE_NAME}-timestamps`;
 const DEFAULT_MAX_AGE = CACHE_CONFIG.defaultMaxAge;
 const IMAGE_MAX_AGE = CACHE_CONFIG.imageMaxAge;
 const precacheUrls = CACHE_CONFIG.precacheUrls;
+const cacheCollections = CACHE_CONFIG.collections;
 const PRECACHE_ATTEMPTS = 3;
-const MAX_SITEMAP_PAGES = 108;
+const SITEMAP_PAGE_LIMIT = CACHE_CONFIG.sitemapPageLimit;
 
 async function cacheResponse(cache, url, response) {
   await cache.put(url, response.clone());
@@ -63,20 +64,44 @@ function getSitemapPageUrls(xml) {
   });
 }
 
+async function getCollectionPageUrls() {
+  if (cacheCollections.length === 0) return [];
+
+  const response = await fetchWithRetries("/cache-collections.json", { cache: "no-cache" });
+  const collectionUrls = await response.json();
+  return cacheCollections.flatMap((collection) => {
+    const urls = collectionUrls[collection];
+    if (!Array.isArray(urls)) {
+      throw new Error(`Missing URL list for configured cache collection "${collection}".`);
+    }
+    return urls.map((url) => new URL(url, self.location.origin).href);
+  });
+}
+
 async function initialCacheLoad() {
   let pageUrls = [];
+  let collectionUrls = [];
   let failedCount = 0;
 
   // Pages come from the generated sitemap; images are intentionally excluded from precaching.
   try {
     const response = await fetchWithRetries("/sitemap.xml", { cache: "no-cache" });
-    pageUrls = getSitemapPageUrls(await response.text()).slice(0, MAX_SITEMAP_PAGES);
+    pageUrls = getSitemapPageUrls(await response.text()).slice(0, SITEMAP_PAGE_LIMIT);
   } catch (error) {
     console.error("Could not load sitemap for precaching:", error);
     failedCount += 1;
   }
 
-  const urls = [...new Set([...pageUrls, ...precacheUrls])];
+  if (cacheCollections.length > 0) {
+    try {
+      collectionUrls = await getCollectionPageUrls();
+    } catch (error) {
+      console.error("Could not load collection URLs for precaching:", error);
+      failedCount += 1;
+    }
+  }
+
+  const urls = [...new Set([...pageUrls, ...collectionUrls, ...precacheUrls])];
   let completedCount = 0;
   await reportPrecacheProgress({
     type: "PRECACHE_PROGRESS",

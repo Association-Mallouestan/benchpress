@@ -67,7 +67,7 @@ export function computePermalink(mapping, data) {
 
     const isIndexFile = /(?:^|\/)index\.[^/]+$/i.test(inputPath);
     const isPage = !map.collection;
-    const slug = isIndexFile && isPage ? "" : data.page.fileSlug;
+    const slug = isIndexFile && (isPage || map["index-as-root"]) ? "" : data.page.fileSlug;
     let permalink = map.permalink.replace(":slug", slug);
 
     if (!permalink.endsWith("/") && !/\.[^/]+$/.test(permalink)) {

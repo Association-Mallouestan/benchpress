@@ -6,6 +6,7 @@ import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
 import { buildTagPages } from './src/_gen/tagging.js';
 import createTagListingsTemplate from './src/tag-listings.11ty.js';
+import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 
@@ -78,6 +79,8 @@ export default async function(eleventyConfig) {
 
   const cacheConfig = yaml.load(await readFile("theme/cache.yaml", "utf8"));
   const precacheUrls = cacheConfig?.precache;
+  const cacheCollections = cacheConfig?.collections ?? [];
+  const sitemapPageLimit = cacheConfig?.["sitemap-page-limit"];
   const expiry = cacheConfig?.expiry;
   const cachePrefix = cacheConfig?.["cache-prefix"] ?? "static-site-";
   if (
@@ -87,13 +90,23 @@ export default async function(eleventyConfig) {
     precacheUrls.some((url) =>
       typeof url !== "string" || !url.startsWith("/") || url.startsWith("//")
     ) ||
+    !Array.isArray(cacheCollections) ||
+    cacheCollections.some((collection) =>
+      typeof collection !== "string" ||
+      !renderingMappings.some((entry) => entry.collection === collection)
+    ) ||
+    !Number.isSafeInteger(sitemapPageLimit) ||
+    sitemapPageLimit < 0 ||
     !Number.isSafeInteger(expiry?.["default-seconds"]) ||
     expiry["default-seconds"] <= 0 ||
     !Number.isSafeInteger(expiry?.["images-seconds"]) ||
     expiry["images-seconds"] <= 0
   ) {
-    throw new Error("theme/cache.yaml must define root-relative precache URLs and positive expiry durations in seconds.");
+    throw new Error("theme/cache.yaml must define root-relative precache URLs, valid collection names, a non-negative sitemap-page-limit, and positive expiry durations in seconds.");
   }
+
+  eleventyConfig.addGlobalData("cacheCollections", [...new Set(cacheCollections)]);
+  eleventyConfig.addTemplate("cache-collections.11ty.js", CacheCollections);
 
   const workerSource = await readFile("src/front/sw.js", "utf8");
   const configPlaceholder = "const CACHE_CONFIG = __CACHE_CONFIG__;";
@@ -103,6 +116,8 @@ export default async function(eleventyConfig) {
   const workerConfig = {
     cachePrefix,
     precacheUrls,
+    collections: [...new Set(cacheCollections)],
+    sitemapPageLimit,
     defaultMaxAge: expiry["default-seconds"] * 1000,
     imageMaxAge: expiry["images-seconds"] * 1000,
   };
