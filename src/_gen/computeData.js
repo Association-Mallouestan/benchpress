@@ -8,7 +8,7 @@ export default function computeData(mapping) {
     };
 
     return {
-        title: (data) => data.tagPage?.name || data.title,
+        title: (data) => data.tagPage?.metadata?.title || data.tagPage?.name || data.title,
 
         tags: (data) => {
             const map = getMapping(data);

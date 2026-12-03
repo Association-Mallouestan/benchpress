@@ -96,6 +96,9 @@ function validateMappingEntry(entry, filePath) {
                 if (Object.hasOwn(metadata, "description") && typeof metadata.description !== "string") {
                     throw new Error(`${label} description for tag "${name}" must be a string.`);
                 }
+                if (Object.hasOwn(metadata, "title") && typeof metadata.title !== "string") {
+                    throw new Error(`${label} title for tag "${name}" must be a string.`);
+                }
                 if (
                     Object.hasOwn(metadata, "hue") &&
                     (typeof metadata.hue !== "number" || !Number.isFinite(metadata.hue) || metadata.hue < 0 || metadata.hue > 360)
