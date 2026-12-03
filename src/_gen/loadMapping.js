@@ -9,7 +9,7 @@ function validateMappingEntry(entry, filePath) {
         throw new Error(`${label} must contain a mapping object.`);
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "tag-listing", "folder-listing", "sortBy", "index-as-root"];
+    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "past-listing", "date-split", "tag-listing", "folder-listing", "sortBy", "index-as-root"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
@@ -19,6 +19,11 @@ function validateMappingEntry(entry, filePath) {
     }
     if (Object.hasOwn(entry, "index-as-root") && typeof entry["index-as-root"] !== "boolean") {
         throw new Error(`${label} index-as-root must be a boolean.`);
+    }
+    if (Object.hasOwn(entry, "date-split")) {
+        if (typeof entry["date-split"] !== "string" || !entry["date-split"].trim() || !entry.collection) {
+            throw new Error(`${label} date-split requires a non-empty field name and a collection.`);
+        }
     }
 
     if (entry["passthrough-copy"] === true) {
@@ -107,6 +112,26 @@ function validateMappingEntry(entry, filePath) {
             !folderListing.layout.trim()
         ) {
             throw new Error(`${label} folder-listing must define non-empty path and layout values.`);
+        }
+    }
+
+    if (Object.hasOwn(entry, "past-listing")) {
+        const pastListing = entry["past-listing"];
+        if (!entry.collection || !entry["date-split"]) {
+            throw new Error(`${label} past-listing requires a collection with date-split.`);
+        }
+        if (
+            !pastListing ||
+            typeof pastListing !== "object" ||
+            Array.isArray(pastListing) ||
+            typeof pastListing.path !== "string" ||
+            !pastListing.path.trim() ||
+            typeof pastListing.layout !== "string" ||
+            !pastListing.layout.trim() ||
+            !Number.isSafeInteger(pastListing.pagination?.size) ||
+            pastListing.pagination.size <= 0
+        ) {
+            throw new Error(`${label} past-listing must define path, layout, and a positive pagination size.`);
         }
     }
 

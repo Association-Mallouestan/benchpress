@@ -100,8 +100,12 @@ export function computePermalink(mapping, data) {
     }
 
     const isListingTemplate = mapping.some((entry) => {
-        const listingPath = entry.listing?.path?.replace(/^\/+|\/+$/g, "");
-        return listingPath && inputPath === `./content/${listingPath}/index.md`;
+        const listingPaths = [entry.listing?.path, entry["past-listing"]?.path]
+            .filter(Boolean)
+            .map((listingPath) => listingPath.replace(/^\/+|\/+$/g, ""));
+        return listingPaths.some(
+            (listingPath) => inputPath === `./content/${listingPath}/index.md`
+        );
     });
     if (isListingTemplate) return undefined;
 

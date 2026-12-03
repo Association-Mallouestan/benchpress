@@ -12,6 +12,28 @@ import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 
+function getDateOnly(value, inputPath, fieldName) {
+  const dateValue = value instanceof Date
+    ? Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : null
+    : typeof value === "string"
+      ? value.match(/^(\d{4}-\d{2}-\d{2})(?:$|[T\s])/)?.[1] ?? null
+      : null;
+  const parsedDate = dateValue ? new Date(`${dateValue}T00:00:00.000Z`) : null;
+
+  if (
+    !dateValue ||
+    !parsedDate ||
+    Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== dateValue
+  ) {
+    throw new Error(
+      `${inputPath} must have a valid YYYY-MM-DD value in "${fieldName}".`
+    );
+  }
+
+  return dateValue;
+}
+
 export default async function(eleventyConfig) {
   eleventyConfig.addPlugin(pugPlugin);
 
@@ -59,16 +81,26 @@ export default async function(eleventyConfig) {
       resource
     );
   }
-  const sitemapListings = renderingMappings
-    .filter((entry) =>
-      entry.collection &&
-      entry.listing?.pagination?.size > 0
-    )
-    .map((entry) => ({
-      collection: entry.collection,
-      path: entry.listing.path.replace(/^\/+|\/+$/g, ""),
-      pageSize: entry.listing.pagination.size,
-    }));
+  const sitemapListings = renderingMappings.flatMap((entry) => {
+    if (!entry.collection) return [];
+
+    const listings = [];
+    if (entry.listing?.pagination?.size > 0) {
+      listings.push({
+        collection: `${entry.collection}${entry["date-split"] ? "Upcoming" : ""}`,
+        path: entry.listing.path.replace(/^\/+|\/+$/g, ""),
+        pageSize: entry.listing.pagination.size,
+      });
+    }
+    if (entry["past-listing"]?.pagination?.size > 0) {
+      listings.push({
+        collection: `${entry.collection}Past`,
+        path: entry["past-listing"].path.replace(/^\/+|\/+$/g, ""),
+        pageSize: entry["past-listing"].pagination.size,
+      });
+    }
+    return listings;
+  });
   const sitemapTagListings = renderingMappings
     .filter((entry) => entry.collection && entry["tag-listing"])
     .map((entry) => ({
@@ -200,21 +232,48 @@ export default async function(eleventyConfig) {
         throw new Error(`Mapping for "${map.source}" has a listing but no collection.`);
       }
 
+      const listingCollection = `${map.collection}${map["date-split"] ? "Upcoming" : ""}`;
       eleventyConfig.addTemplate(`${map.listing.path}/index.md`, "", {
         layout: `layouts/${map.listing.layout}.pug`,
         pagination: {
           ...map.listing.pagination,
-          data: `collections.${map.collection}`,
+          data: `collections.${listingCollection}`,
+          alias: map.collection,
+        },
+      });
+    }
+
+    if (map["past-listing"]) {
+      if (!map.collection || !map["date-split"]) {
+        throw new Error(`Past listing for "${map.source}" requires a collection with date-split.`);
+      }
+
+      const pastListing = map["past-listing"];
+      eleventyConfig.addTemplate(`${pastListing.path}/index.md`, "", {
+        layout: `layouts/${pastListing.layout}.pug`,
+        pagination: {
+          ...pastListing.pagination,
+          data: `collections.${map.collection}Past`,
           alias: map.collection,
         },
       });
     }
 
     if (map.collection) {
-      eleventyConfig.addCollection(map.collection, (collectionApi) => {
+      const listingTemplatePaths = new Set(
+        [map.listing?.path, map["past-listing"]?.path]
+          .filter(Boolean)
+          .map((listingPath) =>
+            `./content/${listingPath.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")}/index.md`
+          )
+      );
+      const getMappedItems = (collectionApi) => {
         const items = collectionApi.getAll().filter((item) => {
           const inputPath = item.inputPath.replace(/\\/g, "/");
-          return inputPath.startsWith(`./content/${map.source}/`);
+          return (
+            inputPath.startsWith(`./content/${map.source}/`) &&
+            !listingTemplatePaths.has(inputPath)
+          );
         });
 
         if (map.sortBy) {
@@ -224,7 +283,36 @@ export default async function(eleventyConfig) {
         }
 
         return items;
-      });
+      };
+
+      eleventyConfig.addCollection(map.collection, getMappedItems);
+
+      if (map["date-split"]) {
+        const dateField = map["date-split"];
+        const today = new Date().toISOString().slice(0, 10);
+        const createDateCollection = (upcoming) => (collectionApi) =>
+          getMappedItems(collectionApi)
+            .map((item) => ({
+              item,
+              date: getDateOnly(item.data[dateField], item.inputPath, dateField),
+            }))
+            .filter(({ date }) => upcoming ? date >= today : date < today)
+            .sort((a, b) =>
+              upcoming
+                ? a.date.localeCompare(b.date)
+                : b.date.localeCompare(a.date)
+            )
+            .map(({ item }) => item);
+
+        eleventyConfig.addCollection(
+          `${map.collection}Upcoming`,
+          createDateCollection(true)
+        );
+        eleventyConfig.addCollection(
+          `${map.collection}Past`,
+          createDateCollection(false)
+        );
+      }
     }
   }
 

@@ -55,3 +55,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
 
 The bind mounts replace their corresponding directories in the image. `SITE_URL`
 is optional and defaults to `http://localhost/`.
+
+Event mappings can set `date-split` to a date field and add a `past-listing`.
+The primary listing then contains events dated today or later; the past listing
+contains earlier events, newest first.
