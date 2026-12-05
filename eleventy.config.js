@@ -215,7 +215,7 @@ export default async function(eleventyConfig) {
           return inputPath.startsWith(`./content/${map.source}/`);
         });
 
-        return buildFolderPages(resources, folderListing.path);
+        return buildFolderPages(resources, folderListing);
       });
 
       eleventyConfig.addTemplate(
@@ -223,6 +223,7 @@ export default async function(eleventyConfig) {
         createFolderListingsTemplate({
           layout: folderListing.layout,
           collection: folderCollection,
+          metadata: folderListing.folders
         })
       );
     }

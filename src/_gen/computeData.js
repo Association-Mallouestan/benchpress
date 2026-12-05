@@ -60,6 +60,7 @@ export default function computeData(mapping) {
                     currentIndex,
                     previous: folder.resources[currentIndex - 1] ?? null,
                     next: folder.resources[currentIndex + 1] ?? null,
+                    metadata: map["folder-listing"].folders ?? null
                 }];
             });
         },

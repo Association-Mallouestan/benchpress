@@ -32,8 +32,11 @@ export function folderUrl(folder, listingPath) {
     return `/${path}/${folderSlug(folder)}/`;
 }
 
-export function buildFolderPages(resources, listingPath) {
+export function buildFolderPages(resources, folderListing) {
     const pages = new Map();
+    const listingPath = folderListing.path;
+
+    // WORK FROM FOLDERLISTING
 
     for (const resource of resources) {
         for (const name of folderNames(resource)) {
@@ -59,5 +62,6 @@ export function buildFolderPages(resources, listingPath) {
             resources: page.resources.sort((left, right) =>
                 new Date(right.data.date || 0) - new Date(left.data.date || 0)
             ),
+            metadata: folderListing?.folders[page.name]
         }));
 }

@@ -1,4 +1,4 @@
-export default function createFolderListingsTemplate({ layout, collection }) {
+export default function createFolderListingsTemplate({ layout, collection, metadata }) {
     return class FolderListingsTemplate {
         data() {
             return {
