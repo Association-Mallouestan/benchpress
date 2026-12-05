@@ -6,6 +6,7 @@ ENV HOME=/tmp
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-COPY . .
+COPY eleventy.config.js ./
+COPY src ./src
 
-CMD ["npm", "run", "build"]
+ENTRYPOINT ["npm", "run", "build"]

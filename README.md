@@ -56,6 +56,13 @@ docker run --rm --user "$(id -u):$(id -g)" \
 The bind mounts replace their corresponding directories in the image. `SITE_URL`
 is optional and defaults to `http://localhost/`.
 
+## Publish the Docker image
+
+In GitHub Actions, run **Publish Docker image** with **Run workflow** and enter
+the image tag to publish. The workflow builds the source on the selected branch
+and pushes `ghcr.io/association-mallouestan/benchpress:<tag>` to GitHub Container
+Registry. It authenticates with the workflow's `GITHUB_TOKEN`.
+
 Event mappings can set `date-split` to a date field and add a `past-listing`.
 The primary listing then contains events dated today or later; the past listing
 contains earlier events, newest first. Both event listings are grouped by month.
