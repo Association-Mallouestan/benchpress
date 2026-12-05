@@ -9,4 +9,3 @@ RUN npm ci --no-audit --no-fund
 COPY eleventy.config.js ./
 COPY src ./src
 
-ENTRYPOINT ["npm", "run", "build"]
