@@ -352,7 +352,7 @@ export default async function(eleventyConfig) {
       input: "content",
       output: "_site",
       includes: "../theme/_includes",
-      data: "../config/_data",
+      data: "../config/",
     },
   };
 };
