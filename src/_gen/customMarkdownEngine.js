@@ -8,17 +8,7 @@ import { readFile } from "node:fs/promises";
 
 const componentsDirectory = fileURLToPath(new URL("../../theme/_includes/components/", import.meta.url));
 
-function footnoteBodyId(token) {
-    return `footnote-body-${Number(token.meta.id) + 1}`;
-}
-
-function footnoteReferenceId(token) {
-    return `footnote-ref-${Number(token.meta.id) + 1}-${Number(token.meta.subId) + 1}`;
-}
-
-export default async function(eleventyConfig) {
-
-    const main = yaml.load(await readFile("config/main.yml", "utf8"));
+export default async function(eleventyConfig, main) {
 
     eleventyConfig.amendLibrary('md', md => {
         md.use(footnote);
@@ -55,8 +45,7 @@ export default async function(eleventyConfig) {
             return pug.renderFile(path.join(componentDirectory, pugFiles[0]), {
                 collections: env?.collections ?? {},
                 ...locals,
-                main,
-                eleventyConfig
+                main
             });
         };
     });

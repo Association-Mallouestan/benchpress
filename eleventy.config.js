@@ -341,8 +341,11 @@ export default async function(eleventyConfig) {
 
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
 
+  const main = yaml.load(
+    await readFile("config/main.yml", "utf8")
+  );
   // Configure Markdown renderer
-  customMarkdownEngine(eleventyConfig);
+  customMarkdownEngine(eleventyConfig, main);
 
   return {
     passthroughFileCopy: true,
