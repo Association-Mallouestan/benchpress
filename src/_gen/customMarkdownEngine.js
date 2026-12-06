@@ -4,6 +4,7 @@ import path from "node:path";
 import pug from "pug";
 import yaml from "js-yaml";
 import footnote from "markdown-it-footnote";
+import { readFile } from "node:fs/promises";
 
 const componentsDirectory = fileURLToPath(new URL("../../theme/_includes/components/", import.meta.url));
 
@@ -16,6 +17,9 @@ function footnoteReferenceId(token) {
 }
 
 export default async function(eleventyConfig) {
+
+    const main = yaml.load(await readFile("config/main.yml", "utf8"));
+
     eleventyConfig.amendLibrary('md', md => {
         md.use(footnote);
 
@@ -51,6 +55,8 @@ export default async function(eleventyConfig) {
             return pug.renderFile(path.join(componentDirectory, pugFiles[0]), {
                 collections: env?.collections ?? {},
                 ...locals,
+                main,
+                eleventyConfig
             });
         };
     });
