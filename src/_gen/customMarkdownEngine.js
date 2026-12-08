@@ -5,6 +5,7 @@ import pug from "pug";
 import yaml from "js-yaml";
 import footnote from "markdown-it-footnote";
 import { readFile } from "node:fs/promises";
+import Helpers from "./helpers.js";
 
 const componentsDirectory = fileURLToPath(new URL("../../theme/_includes/components/", import.meta.url));
 
@@ -46,7 +47,8 @@ export default async function(eleventyConfig, main) {
                 collections: env?.collections ?? {},
                 ...locals,
                 main,
-                md
+                md,
+                helpers: Helpers,
             });
         };
     });

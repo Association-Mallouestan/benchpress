@@ -11,6 +11,7 @@ import createFolderListingsTemplate from './src/folder-listings.11ty.js';
 import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
+import Helpers from './src/_gen/helpers.js';
 
 function getDateOnly(value, inputPath, fieldName) {
   const dateValue = value instanceof Date
@@ -340,6 +341,8 @@ export default async function(eleventyConfig) {
   }
 
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
+  
+  eleventyConfig.addGlobalData("helpers", Helpers);
 
   const main = yaml.load(
     await readFile("config/main.yml", "utf8")
