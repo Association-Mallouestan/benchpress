@@ -317,7 +317,7 @@ export default async function(eleventyConfig) {
           getMappedItems(collectionApi)
             .map((item) => ({
               item,
-              date: getDateOnly(item.data[dateField], item.inputPath, dateField),
+              date: new Date(item.data[dateField]),
             }))
             .filter(({ date }) => upcoming ? date >= today : date < today)
             .sort((a, b) =>
