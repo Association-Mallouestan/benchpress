@@ -5,12 +5,13 @@ import createTagListingsTemplate from './../tag-listings.11ty.js';
 import createFolderListingsTemplate from './../folder-listings.11ty.js';
 
 export default function manageRenderingMappings(eleventyConfig, renderingMappings) {
+    console.debug(`> Processing rendering mappings for collections`);
     for (const map of renderingMappings) {
         // Check if the necessary properties exist before proceeding
         if (!map.collection) {
             throw new Error(`Mapping for "${map.collection}" must have at least one of the following: collection`);
         }
-        console.debug("> Processing rendering specifications for ", map.collection)
+        console.debug("  * Processing rendering specifications for ", map.collection)
 
         const listTemplateRelPaths = [];
 
@@ -21,7 +22,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
             }
             const tagListing = map["tag-listing"];
             const tagCollection = `${map.collection}Tags`;
-            console.debug("  Setting up tags for this collection");
+            console.debug("    -> Setting up tags for this collection");
             
             eleventyConfig.addCollection(tagCollection, (collectionApi) => {
                 const articles = collectionApi.getAll().filter((item) => {
@@ -31,7 +32,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
 
                 return buildTagPages(articles, map.collection, tagListing.path, tagListing.tags);
             });
-            console.debug("    * Added a tag collection: ", tagCollection);
+            console.debug("      - Added a tag collection: ", tagCollection);
 
             eleventyConfig.addTemplate(
                 `${tagListing.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
@@ -40,7 +41,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     collection: tagCollection,
                 })
             );
-            console.debug("    * Added a tag template to go with");
+            console.debug("    -> Added a tag template to go with");
         }
 
         // Handle folder listings if specified in the mapping
@@ -60,7 +61,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
 
                 return buildFolderPages(resources, folderListing);
             });
-            console.debug("    * Added a folder collection: ", folderCollection);
+            console.debug("      - Added a folder collection: ", folderCollection);
 
             eleventyConfig.addTemplate(
                 `${folderListing.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
@@ -70,7 +71,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     metadata: folderListing.folders
                 })
             );
-            console.debug("    * Added a folder template to go with");
+            console.debug("      - Added a folder template to go with");
         }
 
         // Manage main listing if specified in the mapping
@@ -80,7 +81,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                 throw new Error(`The main listing for "${map.collection}" requires a "path" property and "layout" property`);
             }
             listTemplateRelPaths.push(map.listing.path);
-            console.debug("  Setting up main listing for this collection");
+            console.debug("    -> Setting up main listing for this collection");
 
             // Check if collection is set up for a date-split listing
             eleventyConfig.addTemplate(`${map.listing.path}/index.md`, "", {
@@ -91,7 +92,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     alias: map.collection,
                 },
             });
-            console.debug("    * Added template for the main listing");
+            console.debug("      - Added template for the main listing");
         }
 
         //Solving template paths to the content folder
@@ -109,7 +110,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
             } else if (!map["date-split"]["ante-listing"] || !map["date-split"]["post-listing"]) {
                 throw new Error(`Date-split listing for "${map.collection}" requires at least one of "ante-listing" or "post-listing" to be defined.`);
             }
-            console.debug("  Splitting the collection by date using the property: ", map["date-split"].key);
+            console.debug("    -> Splitting the collection by date using the property: ", map["date-split"].key);
 
             // Check if a "ante listing" is specified for the date-split listing
             if (map["date-split"]["ante-listing"]) {
@@ -127,7 +128,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                         alias: `${map.collection}Ante`,
                     },
                 });
-                console.debug("    * An ante collection has been set up with at", anteListing.path);
+                console.debug("      - An ante collection has been set up with at", anteListing.path);
             }
 
             // Check if a "post listing" is specified for the date-split listing
@@ -146,7 +147,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                         alias: `${map.collection}Post`,
                     },
                 });
-                console.debug("    * An post collection has been set up with a template at: ", `layouts/${postListing.layout}`);
+                console.debug("      - An post collection has been set up at: ", postListing.path);
 
             }
         }
@@ -195,7 +196,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
 
         // Add the collection to eleventy
         eleventyConfig.addCollection(map.collection, getMappedItems);
-        console.debug("  Declaring the collection with eleventy");
+        console.debug("    -> Declaring the collection with eleventy");
 
 
         // Filter and sort the date-split if declared
@@ -227,7 +228,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     createDateCollection(true)
                 );
             }
-            console.debug("  Declaring the ante collection with eleventy");
+            console.debug("    -> Declaring the ante collection with eleventy");
 
             if(map["date-split"]["post-collection"]) {
                 eleventyConfig.addCollection(
@@ -235,7 +236,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     createDateCollection(false)
                 );
             }
-            console.debug("  Declaring the post collection with eleventy");
+            console.debug("    -> Declaring the post collection with eleventy");
         }
     }
 }
