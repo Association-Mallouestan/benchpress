@@ -29,11 +29,6 @@ function validateMappingEntry(entry, filePath) {
     ) {
         throw new Error(`${label} sortOrder must be "asc" or "desc" and requires sortBy.`);
     }
-    if (Object.hasOwn(entry, "date-split")) {
-        if (typeof entry["date-split"] !== "string" || !entry["date-split"].trim() || !entry.collection) {
-            throw new Error(`${label} date-split requires a non-empty field name and a collection.`);
-        }
-    }
 
     if (entry["passthrough-copy"] === true) {
         if (typeof entry.output !== "boolean") {
@@ -127,23 +122,45 @@ function validateMappingEntry(entry, filePath) {
         }
     }
 
-    if (Object.hasOwn(entry, "past-listing")) {
-        const pastListing = entry["past-listing"];
-        if (!entry.collection || !entry["date-split"]) {
-            throw new Error(`${label} past-listing requires a collection with date-split.`);
+    if (Object.hasOwn(entry, "data-split") && Object.hasOwn(entry["date-split"], "key")) {
+        if(Object.hasOwn(entry["date-split"], "ante-split")) {
+            const anteListing = entry["date-split"]["ante-listing"];
+            if (!entry.collection || !entry["date-split"]) {
+                throw new Error(`${label} past-listing requires a collection with date-split.`);
+            }
+            if (
+                !anteListing ||
+                typeof anteListing !== "object" ||
+                Array.isArray(anteListing) ||
+                typeof anteListing.path !== "string" ||
+                !anteListing.path.trim() ||
+                typeof anteListing.layout !== "string" ||
+                !anteListing.layout.trim() ||
+                !Number.isSafeInteger(anteListing.pagination?.size) ||
+                anteListing.pagination.size <= 0
+            ) {
+                throw new Error(`${label} past-listing must define path, layout, and a positive pagination size.`);
+            }
         }
-        if (
-            !pastListing ||
-            typeof pastListing !== "object" ||
-            Array.isArray(pastListing) ||
-            typeof pastListing.path !== "string" ||
-            !pastListing.path.trim() ||
-            typeof pastListing.layout !== "string" ||
-            !pastListing.layout.trim() ||
-            !Number.isSafeInteger(pastListing.pagination?.size) ||
-            pastListing.pagination.size <= 0
-        ) {
-            throw new Error(`${label} past-listing must define path, layout, and a positive pagination size.`);
+
+        if(Object.hasOwn(entry["date-split"], "post-listing")) {
+            const postListing = entry["date-split"]["post-listing"];
+            if (!entry.collection || !entry["date-split"]) {
+                throw new Error(`${label} past-listing requires a collection with date-split.`);
+            }
+            if (
+                !postListing ||
+                typeof postListing !== "object" ||
+                Array.isArray(postListing) ||
+                typeof postListing.path !== "string" ||
+                !postListing.path.trim() ||
+                typeof postListing.layout !== "string" ||
+                !postListing.layout.trim() ||
+                !Number.isSafeInteger(postListing.pagination?.size) ||
+                anteListing.pagination.size <= 0
+            ) {
+                throw new Error(`${label} past-listing must define path, layout, and a positive pagination size.`);
+            }
         }
     }
 

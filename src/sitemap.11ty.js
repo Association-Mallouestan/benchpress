@@ -17,6 +17,9 @@ export default class Sitemap {
 
   render({ collections, site, sitemapListings, sitemapTagListings, sitemapFolderListings }) {
     const baseUrl = site.url.replace(/\/+$/, "");
+    console.debug("> Rendering the sitemap.xml");
+    console.debug("  Using as base url:", baseUrl);
+
     const contentUrls = collections.all
       .filter((page) => page.url && !page.data.eleventyExcludeFromCollections)
       .map((page) => {
@@ -29,6 +32,9 @@ export default class Sitemap {
       })
       .sort((a, b) => b.timestamp - a.timestamp)
       .map(({ url }) => url);
+    console.debug("  Sorted the content so newest content first for caching purposes");
+    
+
     const paginationUrls = sitemapListings.flatMap(({ collection, path, pageSize }) => {
       const pageCount = Math.ceil((collections[collection] || []).length / pageSize);
       return Array.from(
@@ -36,16 +42,22 @@ export default class Sitemap {
         (_, index) => `/${path}/${index + 1}/`
       );
     });
+    console.debug("  Added paginationUrls");
+
     const tagListingUrls = sitemapTagListings.flatMap(({ collection, path }) =>
       (collections[collection] || []).map((tag) => `/${path}/${tag.slug}/`)
     );
     const folderListingUrls = sitemapFolderListings.flatMap(({ collection, path }) =>
       (collections[collection] || []).map((folder) => `/${path}/${folder.slug}/`)
     );
+    console.debug("  Added folder and tags based urls");
+
     const pageUrls = [...new Set(
       [...contentUrls, ...paginationUrls, ...tagListingUrls, ...folderListingUrls]
         .map((url) => new URL(url, `${baseUrl}/`).href)
     )];
+    console.debug("  Added page urls");
+
 
     return [
       '<?xml version="1.0" encoding="UTF-8"?>',

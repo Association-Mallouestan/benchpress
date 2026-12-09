@@ -10,7 +10,7 @@ import Helpers from "./helpers.js";
 const componentsDirectory = fileURLToPath(new URL("../../theme/_includes/components/", import.meta.url));
 
 export default async function(eleventyConfig, main) {
-
+    
     eleventyConfig.amendLibrary('md', md => {
         md.use(footnote);
 
@@ -48,7 +48,7 @@ export default async function(eleventyConfig, main) {
                 ...locals,
                 main,
                 md,
-                helpers: Helpers,
+                ...eleventyConfig.globalData,
             });
         };
     });
