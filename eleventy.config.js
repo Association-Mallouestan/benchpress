@@ -27,7 +27,7 @@ export default async function (eleventyConfig) {
   eleventyConfig.addDataExtension("yml", yaml.load);
   eleventyConfig.addGlobalData("site", {
     url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
-    basePath: process.env.BASE_PATH || main["base-path"] || "/"
+    basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
   });
   console.debug(`  * Added global site data`);
   console.debug(`    -> Site URL: ${eleventyConfig.globalData.site.url}`);
