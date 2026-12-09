@@ -127,11 +127,11 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                         alias: `${map.collection}Ante`,
                     },
                 });
-                console.debug("    * An ante collection has been set up with a template at: ", `layouts/${anteListing.layout}`);
+                console.debug("    * An ante collection has been set up with at", anteListing.path);
             }
 
             // Check if a "post listing" is specified for the date-split listing
-            if (!map["date-split"]["post-listing"]) {
+            if (map["date-split"]["post-listing"]) {
                 const postListing = map["date-split"]["post-listing"];
                 if (!(postListing.path && postListing.layout)) {
                     throw new Error(`Date-split listing for "${map.collection}" requires when "post-collection" is defined a "path" and "layout" properties.`);
