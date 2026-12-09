@@ -1,6 +1,25 @@
 # Benchpress
 
-Benchpress builds a static site from the `content`, `config`, and `theme` directories.
+Benchpress does a lot of the heavy lifting to get up and running with [11ty](https://www.11ty.dev/). It currently uses pug and scss/sass but plans to expand to the other supported 11ty languages. Benchpress is designed to run easily in CI/CD workflows namely by a strict seperation of concerns. It seperates the content, theme, and config to make it modular and flexible. It can build static website from various sources like google docs files, external gits, and custom sources.
+
+It provides the following:
+
+- A front service worker based caching bootstrapper
+- Components usable in the layout files **but also in the markdown files exclusively with native markdown**
+- Automatic listings for collections
+- Native tag (and tag listing) and folder (and folder listing) support
+- Sitemap generation
+- Native mjs support
+
+It makes it easy to deploy static sites.
+
+> The project is in early stages 
+
+## Roadmap
+
+- [ ] improve mjs support
+- [ ] YML to front js injection
+- [ ] seperation of concerns on the component end
 
 ## Development
 
