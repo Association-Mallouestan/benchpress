@@ -41,7 +41,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     collection: tagCollection,
                 })
             );
-            console.debug("    -> Added a tag template to go with");
+            console.debug("      - Added a tag template to go with");
         }
 
         // Handle folder listings if specified in the mapping
@@ -95,24 +95,15 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
             console.debug("      - Added template for the main listing");
         }
 
-        //Solving template paths to the content folder
-        const listingTemplatePaths = new Set(listTemplateRelPaths
-                .filter(Boolean)
-                .map((listingPath) =>
-                    `./content/${listingPath.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")}/index.md`
-                )
-        );
-
         // Manage a date-split listing if specified in the mapping
         if (map["date-split"]) {
             if (!map["date-split"].key) {
                 throw new Error(`Date-split listing for "${map.collection}" requires a "key" property to know which date field to use.`);
-            } else if (!map["date-split"]["ante-listing"] || !map["date-split"]["post-listing"]) {
+            } else if (!map["date-split"]["ante-listing"] && !map["date-split"]["post-listing"]) {
                 throw new Error(`Date-split listing for "${map.collection}" requires at least one of "ante-listing" or "post-listing" to be defined.`);
             }
             console.debug("    -> Splitting the collection by date using the property: ", map["date-split"].key);
 
-            // Check if a "ante listing" is specified for the date-split listing
             if (map["date-split"]["ante-listing"]) {
                 const anteListing = map["date-split"]["ante-listing"];
                 if (!(anteListing.path && anteListing.layout)) {
@@ -131,7 +122,6 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                 console.debug("      - An ante collection has been set up with at", anteListing.path);
             }
 
-            // Check if a "post listing" is specified for the date-split listing
             if (map["date-split"]["post-listing"]) {
                 const postListing = map["date-split"]["post-listing"];
                 if (!(postListing.path && postListing.layout)) {
@@ -148,9 +138,16 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                     },
                 });
                 console.debug("      - An post collection has been set up at: ", postListing.path);
-
             }
         }
+
+        const listingTemplatePaths = new Set(
+            listTemplateRelPaths
+                .filter(Boolean)
+                .map((listingPath) =>
+                    `./content/${listingPath.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")}/index.md`
+                )
+        );
 
         //Get the right items from the collection
         const getMappedItems = (collectionApi) => {
@@ -201,42 +198,40 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
 
         // Filter and sort the date-split if declared
         if (map["date-split"]) {
-            // No need to check for fields as previous condition would have passed and subseuent error thrown
-
             const dateField = map["date-split"].key;
-            const today = map["date-split"].date || new Date().toISOString().slice(0, 10);
+            const today = new Date();
             
-            const createDateCollection = (upcoming) => (collectionApi) =>
-                getMappedItems(collectionApi)
-                    // Mainly converting string to date
+            const createDateCollection = (ante) => (collectionApi) => {
+                console.log(`  * Generating split collection (ante: ${ante})`);
+                const dateMappedItems = getMappedItems(collectionApi)
                     .map((item) => ({
                         item,
                         date: new Date(item.data[dateField]),
                     }))
-                    .filter(({ date }) => upcoming ? date >= today : date < today)
-                    .sort((a, b) =>
-                        upcoming
-                            ? a.date.localeCompare(b.date)
-                            : b.date.localeCompare(a.date)
-                    )
+                    .filter(({ date }) => !Number.isNaN(date.getTime())); // Guard against invalid/missing dates
+                
+                const filteredDateMappedItems = dateMappedItems
+                    .filter(({ date }) => (ante ? date < today : date >= today))
+                    .sort((a, b) => (ante ? b.date - a.date : a.date - b.date))
                     .map(({ item }) => item);
 
-            
-            if(map["date-split"]["ante-collection"]) {
+                console.debug("    -> Filtered and sorted", filteredDateMappedItems.length, "from the collection");
+                return filteredDateMappedItems; // <-- Missing return
+            };
+
+            if (map["date-split"]["ante-listing"]) {
                 eleventyConfig.addCollection(
                     `${map.collection}Ante`,
                     createDateCollection(true)
                 );
             }
-            console.debug("    -> Declaring the ante collection with eleventy");
 
-            if(map["date-split"]["post-collection"]) {
+            if (map["date-split"]["post-listing"]) {
                 eleventyConfig.addCollection(
                     `${map.collection}Post`,
                     createDateCollection(false)
                 );
             }
-            console.debug("    -> Declaring the post collection with eleventy");
         }
     }
 }
