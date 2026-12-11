@@ -31,11 +31,12 @@ export default function computeData(mapping) {
 
         tagData: (data) => {
             const map = getMapping(data);
-            return getTagData(
+            const tagData = getTagData(
                 data.tags,
                 map?.collection,
                 map?.["tag-listing"]?.tags
             );
+            return tagData;
         },
 
         folderData: (data) => {

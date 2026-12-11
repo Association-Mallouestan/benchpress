@@ -8,7 +8,9 @@ import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 import Helpers from './src/_gen/helpers.js';
+import manage404 from './src/_gen/manage404.js';
 import manageRenderingMapping from './src/_gen/manageRenderingMapping.js';
+
 
 export default async function (eleventyConfig) {
 
@@ -73,6 +75,8 @@ export default async function (eleventyConfig) {
       console.debug(`    -> Added virtual resource ${index + 1} for collection ${resource.collection} with external URL ${resource["external-url"]}`);
     }
   }
+  
+  
   const sitemapListings = renderingMappings.flatMap((entry) => {
     if (!entry.collection) return [];
 
@@ -93,6 +97,8 @@ export default async function (eleventyConfig) {
     }
     return listings;
   });
+
+
   const sitemapTagListings = renderingMappings
     .filter((entry) => entry.collection && entry["tag-listing"])
     .map((entry) => ({
@@ -192,6 +198,9 @@ export default async function (eleventyConfig) {
   eleventyConfig.addGlobalData("permalink", () => permalinkData);
 
   manageRenderingMapping(eleventyConfig, renderingMappings);
+
+  // Manage 404 page based on an expected 404.md file in /content
+  await manage404(eleventyConfig, main);
 
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
 
