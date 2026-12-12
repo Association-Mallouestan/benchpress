@@ -8,6 +8,7 @@ import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 import Helpers from './src/_gen/helpers.js';
+import preprocessing from './src/_gen/preprocessing.js';
 import manage404 from './src/_gen/manage404.js';
 import manageRenderingMapping from './src/_gen/manageRenderingMapping.js';
 
@@ -25,6 +26,8 @@ export default async function (eleventyConfig) {
   eleventyConfig.addPlugin(pugPlugin);
 
   eleventyConfig.addPassthroughCopy({ "theme/assets": "assets/theme" });
+
+  await preprocessing(eleventyConfig)
 
   eleventyConfig.addDataExtension("yml", yaml.load);
   eleventyConfig.addGlobalData("site", {
