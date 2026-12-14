@@ -9,6 +9,7 @@ import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 import Helpers from './src/_gen/helpers.js';
 import preprocessing from './src/_gen/preprocessing.js';
+import manageRobotsTxt from './src/_gen/robots.js';
 import manage404 from './src/_gen/manage404.js';
 import manageRenderingMapping from './src/_gen/manageRenderingMapping.js';
 
@@ -21,6 +22,10 @@ export default async function (eleventyConfig) {
   const main = yaml.load(
     await readFile("config/main.yml", "utf8")
   );
+  const site = {
+    url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
+    basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
+  };
   console.debug(`  * Loaded main config from config/main.yml`);
 
   eleventyConfig.addPlugin(pugPlugin);
@@ -30,10 +35,7 @@ export default async function (eleventyConfig) {
   await preprocessing(eleventyConfig)
 
   eleventyConfig.addDataExtension("yml", yaml.load);
-  eleventyConfig.addGlobalData("site", {
-    url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
-    basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
-  });
+  eleventyConfig.addGlobalData("site", site);
   console.debug(`  * Added global site data`);
   console.debug(`    -> Site URL: ${eleventyConfig.globalData.site.url}`);
   console.debug(`    -> Base Path: ${eleventyConfig.globalData.site.basePath}`);
@@ -205,12 +207,17 @@ export default async function (eleventyConfig) {
   // Manage 404 page based on an expected 404.md file in /content
   await manage404(eleventyConfig, main);
 
+  
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
-
+  
   eleventyConfig.addGlobalData("helpers", Helpers);
-
+  
   // Configure Markdown renderer
   customMarkdownEngine(eleventyConfig, main);
+  
+  // Register the robots.txt manager
+  manageRobotsTxt(eleventyConfig, {main,site})
+
 
   return {
     passthroughFileCopy: true,
