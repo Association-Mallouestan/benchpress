@@ -3,10 +3,15 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as sass from "sass";
+import yaml from "js-yaml";
+
+const main = yaml.load(
+  await readFile("config/main.yml", "utf8")
+);
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const componentsDirectory = path.join(projectRoot, "theme", "_includes", "components");
-const stylesheetPath = path.join(projectRoot, "theme", "styles", "style.scss");
+const stylesheetPath = path.join(projectRoot, "theme", "styles", `style.${main["styles"]["type"] ?? "scss"}`);
 const outputPath = path.join(projectRoot, "theme", "assets", "css", "style.css");
 
 async function findComponentStyles(directory) {
