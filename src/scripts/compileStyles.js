@@ -11,7 +11,7 @@ const main = yaml.load(
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const componentsDirectory = path.join(projectRoot, "theme", "_includes", "components");
-const stylesheetPath = path.join(projectRoot, "theme", "styles", `style.${main["styles"]["type"] ?? "scss"}`);
+const stylesheetPath = path.join(projectRoot, "theme", "styles", `style.${main?.styles?.["type"] ?? "scss"}`);
 const outputPath = path.join(projectRoot, "theme", "assets", "css", "style.css");
 
 async function findComponentStyles(directory) {
