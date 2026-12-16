@@ -141,34 +141,32 @@ async function getCachedTimestamp(url) {
   const timestamp = Number(await response.text());
   return Number.isFinite(timestamp) ? timestamp : null;
 }
-
-async function cacheNetworkResponse(request, response) {
+async function cacheNetworkResponse(url, response) {
   if (!response.ok || response.type === "opaque") return;
 
   const cache = await caches.open(CACHE_NAME);
-  await cache.put(request, response.clone());
+  await cache.put(url, response.clone());
 
   const timestamps = await caches.open(TIMESTAMP_CACHE_NAME);
-  await timestamps.put(request.url, new Response(String(Date.now())));
+  await timestamps.put(url, new Response(String(Date.now())));
 }
 
 async function respondFromCacheOrNetwork(request) {
+  const url = request.url;
   const cache = await caches.open(CACHE_NAME);
-  const cachedResponse = await cache.match(request);
-  const cachedTimestamp = cachedResponse ? await getCachedTimestamp(request.url) : null;
-  const maxAge = isImageRequest(request.url) ? IMAGE_MAX_AGE : DEFAULT_MAX_AGE;
+  const cachedResponse = await cache.match(url);
+  const cachedTimestamp = cachedResponse ? await getCachedTimestamp(url) : null;
+  const maxAge = isImageRequest(url) ? IMAGE_MAX_AGE : DEFAULT_MAX_AGE;
 
-  // Fresh entries avoid network requests; expired entries are refreshed when online.
-  if (cachedResponse && cachedTimestamp !== null && Date.now() - cachedTimestamp < maxAge) {
+  if (cachedResponse && cachedTimestamp !== null && (Date.now() - cachedTimestamp) < maxAge) {
     return cachedResponse;
   }
 
   try {
-    const response = await fetch(request);
-    await cacheNetworkResponse(request, response);
+    const response = await fetch(request, { cache: "no-cache" });
+    await cacheNetworkResponse(url, response);
     return response;
   } catch (error) {
-    // Keep stale content available offline when its refresh cannot reach the network.
     if (cachedResponse) return cachedResponse;
 
     if (request.mode === "navigate") {
@@ -176,7 +174,7 @@ async function respondFromCacheOrNetwork(request) {
       if (homePage) return homePage;
     }
 
-    console.error(`No network or cached response for ${request.url}:`, error);
+    console.error(`No network or cached response for ${url}:`, error);
     return new Response("This page is unavailable offline.", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
