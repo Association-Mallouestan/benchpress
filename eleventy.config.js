@@ -1,5 +1,8 @@
 import pugPlugin from "@11ty/eleventy-plugin-pug";
 import yaml from "js-yaml";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import computeData, { isHttpUrl } from './src/_gen/computeData.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
@@ -12,6 +15,33 @@ import preprocessing from './src/_gen/preprocessing.js';
 import manageRobotsTxt from './src/_gen/robots.js';
 import manage404 from './src/_gen/manage404.js';
 import manageRenderingMapping from './src/_gen/manageRenderingMapping.js';
+
+
+export function loadYamlDirectory(dirPath) {
+  const dataByFileName = {};
+
+  if (!fs.existsSync(dirPath)) {
+    return dataByFileName;
+  }
+
+  // Sort filenames alphabetically so iteration order is deterministic
+  const files = fs
+    .readdirSync(dirPath, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(ya?ml)$/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b));
+
+  for (const file of files) {
+    const fullPath = path.join(dirPath, file);
+    const fileKey = path.parse(file).name; // "carpentry.yaml" -> "carpentry"
+    const rawContent = fs.readFileSync(fullPath, "utf8");
+
+    // yaml.load returns undefined for empty files; fallback to null or {}
+    dataByFileName[fileKey] = yaml.load(rawContent) ?? null;
+  }
+
+  return dataByFileName;
+}
 
 
 export default async function (eleventyConfig) {
@@ -27,6 +57,9 @@ export default async function (eleventyConfig) {
     basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
   };
   console.debug(`  * Loaded main config from config/main.yml`);
+
+  const cdata = loadYamlDirectory("config/data");
+  eleventyConfig.addGlobalData("data", cdata);
 
   eleventyConfig.addPlugin(pugPlugin);
 

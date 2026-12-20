@@ -48,6 +48,7 @@ export default async function(eleventyConfig, main) {
                 ...locals,
                 main,
                 md,
+                eleventyConfig,
                 ...eleventyConfig.globalData,
             });
         };
