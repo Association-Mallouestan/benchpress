@@ -12,7 +12,7 @@ import createPermalinkData from './src/_gen/permalink.js';
 import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
-import Helpers from './src/_gen/helpers.js';
+import { createHelpers } from './src/_gen/helpers.js';
 import preprocessing from './src/_gen/preprocessing.js';
 import manageRobotsTxt from './src/_gen/robots.js';
 import manage404 from './src/_gen/manage404.js';
@@ -209,7 +209,7 @@ export default async function (eleventyConfig) {
   
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
   
-  eleventyConfig.addGlobalData("helpers", Helpers);
+  eleventyConfig.addGlobalData("helpers", createHelpers({ main, eleventyConfig }));
   
   // Configure Markdown renderer
   customMarkdownEngine(eleventyConfig, main);
