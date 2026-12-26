@@ -10,7 +10,7 @@
       "scripts": "node src/scripts/compileScripts.js",
       "scripts:watch": "node src/scripts/compileScripts.js --watch",
       "dev": "npm run styles && node src/scripts/dev.js",
-      "build": "npm run styles && eleventy && npm run scripts"
+      "build": "eleventy && npm run styles && npm run scripts"
    },
    "repository": {
       "type": "git",
