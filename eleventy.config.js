@@ -1,5 +1,7 @@
 import pugPlugin from "@11ty/eleventy-plugin-pug";
 import yaml from "js-yaml";
+import fs from "node:fs";
+import path from "node:path";
 import { readFile } from "node:fs/promises";
 import computeData, { isHttpUrl } from './src/_gen/computeData.js';
 import {
@@ -33,7 +35,17 @@ export default async function (eleventyConfig) {
 
   eleventyConfig.addPlugin(pugPlugin);
 
-  eleventyConfig.addPassthroughCopy({ "theme/assets": "assets/theme" });
+  const themeAssetsDir = "theme/assets";
+  if (fs.existsSync(themeAssetsDir)) {
+    const assetPassthrough = {};
+    for (const entry of fs.readdirSync(themeAssetsDir, { withFileTypes: true })) {
+      if (entry.name === "js") continue;
+      assetPassthrough[path.join(themeAssetsDir, entry.name)] = `assets/theme/${entry.name}`;
+    }
+    if (Object.keys(assetPassthrough).length > 0) {
+      eleventyConfig.addPassthroughCopy(assetPassthrough);
+    }
+  }
 
   await preprocessing(eleventyConfig)
 

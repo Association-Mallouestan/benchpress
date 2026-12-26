@@ -7,6 +7,11 @@ const commands = [
     args: ["run", "styles:watch"],
   },
   {
+    name: "script watcher",
+    command: "npm",
+    args: ["run", "scripts:watch"],
+  },
+  {
     name: "Eleventy dev server",
     command: "npx",
     args: ["eleventy", "--serve", "--port=8080"],

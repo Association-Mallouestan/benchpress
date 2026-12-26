@@ -7,8 +7,10 @@
       "test": "echo \"Error: no test specified\" && exit 1",
       "styles": "node src/scripts/compileStyles.js",
       "styles:watch": "node src/scripts/compileStyles.js --watch",
+      "scripts": "node src/scripts/compileScripts.js",
+      "scripts:watch": "node src/scripts/compileScripts.js --watch",
       "dev": "npm run styles && node src/scripts/dev.js",
-      "build": "npm run styles && eleventy"
+      "build": "npm run styles && eleventy && npm run scripts"
    },
    "repository": {
       "type": "git",
@@ -29,6 +31,7 @@
       "pug": "^3.0.4"
    },
    "devDependencies": {
+      "esbuild": "^0.28.2",
       "sass": "^1.108.2"
    }
 }
