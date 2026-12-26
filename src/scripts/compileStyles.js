@@ -94,9 +94,27 @@ function interpolateCommand(command, { inputPath, outputPath }) {
   return result;
 }
 
+function buildPipelineEnv(projectRoot = PROJECT_ROOT) {
+  const binDirs = [
+    path.join(projectRoot, "theme", "node_modules", ".bin"),
+    path.join(projectRoot, "node_modules", ".bin"),
+  ].filter((dir) => existsSync(dir));
+
+  if (binDirs.length === 0) return process.env;
+
+  return {
+    ...process.env,
+    PATH: [...binDirs, process.env.PATH || ""].filter(Boolean).join(path.delimiter),
+  };
+}
+
 function runPipelineCommand(name, command) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, { shell: true, stdio: "inherit" });
+    const child = spawn(command, {
+      shell: true,
+      stdio: "inherit",
+      env: buildPipelineEnv(),
+    });
     child.on("error", (error) => {
       reject(new Error(`Style pipeline "${name}" failed to start: ${error.message}`, { cause: error }));
     });
@@ -205,7 +223,11 @@ if (isDirectRun) {
       await mkdir(path.dirname(pipeline.outputPath), { recursive: true });
       if (pipeline.watch) {
         const cmd = interpolateCommand(pipeline.watch, pipeline);
-        const child = spawn(cmd, { shell: true, stdio: "inherit" });
+        const child = spawn(cmd, {
+          shell: true,
+          stdio: "inherit",
+          env: buildPipelineEnv(),
+        });
         pipelineChildren.push(child);
         child.on("error", (error) => {
           console.error(`Style pipeline "${pipeline.name}" watcher failed:`, error);
