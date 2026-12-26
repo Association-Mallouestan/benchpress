@@ -1,51 +1,55 @@
 # Benchpress
 
-Benchpress does a lot of the heavy lifting to get up and running with [11ty](https://www.11ty.dev/). It currently uses pug and scss/sass but plans to expand to the other supported 11ty languages. Benchpress is designed to run easily in CI/CD workflows namely by a strict seperation of concerns. It seperates the content, theme, and config to make it modular and flexible. It can build static website from various sources like google docs files, external gits, and custom sources.
+Benchpress is a static site builder layer on top of [11ty](https://www.11ty.dev/) designed for clean CI/CD builds and non-technical content workflows (such as exporting Google Docs to Markdown). It strictly separates a site into three directories:
 
-It provides the following:
+- `content/` — Markdown pages, articles, events, and media
+- `config/` — YAML configuration, collection mappings, virtual resources, and site data
+- `theme/` — Pug layouts, reusable components, styles, scripts, and static assets
 
-- A front service worker based caching bootstrapper
-- Components usable in the layout files **but also in the markdown files exclusively with native markdown**
-- Automatic listings for collections
-- Native tag (and tag listing) and folder (and folder listing) support
-- Sitemap generation
-- Native mjs support
+Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service worker) is written exclusively to `_site/`.
 
-It makes it easy to deploy static sites.
+> Early-stage project.
 
-> The project is in early stages 
+## Features
 
-## Roadmap
+- **Unified components** usable from both Markdown (` ```component ` YAML blocks) and Pug layouts (`helpers.component`), with shared globals and isolated page context
+- **Front-end asset bundling** powered by `esbuild` and `sass`, with filename-based JS splitting (`main.js`, named bundles, and standalone `*.chunk.js`) and pluggable external style pipelines (Tailwind v4, UnoCSS, PostCSS, etc.)
+- **Config-driven collections** with automatic listings, `date-split` (`ante-listing` / `post-listing`), sorting, tag listings, folder listings, passthrough copy, and external virtual resources
+- **Centralized YAML data loading** with live watching via Eleventy's native data cascade
+- **Built-in site essentials**: `sitemap.xml`, configurable `robots.txt`, `404.html`, draft filtering, and optional service worker caching
 
-- [ ] improve mjs support
-- [ ] YML to front js injection
-- [ ] seperation of concerns on the component end
+## Documentation
+
+- [Configuration & Data](docs/configuration.md) — `config/main.yml`, `config/data/`, `config/mappings/`, `config/virtual.yml`, `robots.txt`, `404-page`, and front-end caching
+- [Components](docs/components.md) — folder structure, lookup order, Markdown & Pug usage, and the `props` / `ctx` context contract
+- [Front-end Assets](docs/assets.md) — JS bundling rules, SCSS compilation, minification, and external style pipelines (Tailwind, UnoCSS)
 
 ## Development
 
-The development image runs Eleventy and watches the theme's Sass files. From the
-Alpha site directory, start it with:
+From a site directory (e.g. `benchpress-plate`):
 
 ```sh
 ./dev.sh
 ```
 
-The site is served at `http://localhost:8080`. For a project running directly in
-the Benchpress directory, `npm run dev` starts the same server and
-`npm run styles:watch` runs only the Sass watcher.
+The dev server runs at `http://localhost:8080` and watches Eleventy templates, `config/`, Sass/style pipelines, and JS bundles.
+
+When running directly inside the Benchpress directory:
+
+- `npm run dev` — starts style watcher, script watcher, and Eleventy dev server
+- `npm run build` — runs `eleventy && npm run styles && npm run scripts`
+- `npm run styles` / `npm run styles:watch` — compiles SCSS + configured `styles.pipelines` to `_site/assets/theme/css/`
+- `npm run scripts` / `npm run scripts:watch` — bundles/minifies JS to `_site/assets/theme/js/`
 
 ## Build with Docker
 
-Build the image from the repository root:
+Build the image from the `benchpress/` directory:
 
 ```sh
 docker build -t benchpress .
 ```
 
-Run a build using local directories in place of the image defaults. The theme mount
-is writable because the styles step generates `theme/assets/css/style.css`; the
-other inputs can be read-only. The generated site is written to the local `_site`
-directory.
+All three input directories (`content`, `config`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
 
 ```sh
 mkdir -p _site
@@ -53,38 +57,29 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -e SITE_URL=https://example.com \
   -v "$PWD/content:/app/content:ro" \
   -v "$PWD/config:/app/config:ro" \
-  -v "$PWD/theme:/app/theme" \
+  -v "$PWD/theme:/app/theme:ro" \
   -v "$PWD/_site:/app/_site" \
   benchpress
 ```
 
-or on fedora
+On Fedora / SELinux systems, add `:Z` to volume mounts (e.g. `:ro,Z` and `:Z`).
 
-```sh
-mkdir -p _site
-docker run --rm --user "$(id -u):$(id -g)" \
-  -e SITE_URL=https://example.com \
-  -v "$PWD/content:/app/content:Z" \
-  -v "$PWD/config:/app/config:Z" \
-  -v "$PWD/theme:/app/theme":Z \
-  -v "$PWD/_site:/app/_site":Z \
-  benchpress
-```
+> If a site uses external CLIs in `styles.pipelines` (such as `@tailwindcss/cli`), those tools must be available in the container environment when building inside Docker.
 
+### Environment variables
 
-The bind mounts replace their corresponding directories in the image. `SITE_URL`
-is optional and defaults to `http://localhost/`.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SITE_URL` | `main["site-url"]` or `http://localhost/` | Site origin used for canonical URLs and sitemap |
+| `SITE_BASE_PATH` | `main["base-path"]` or `/` | Base path prefix used by `helpers.withBase` |
 
 ## Publish the Docker image
 
-In GitHub Actions, run **Publish Docker image** with **Run workflow** and enter
-the image tag to publish. The workflow builds the source on the selected branch
-and pushes `ghcr.io/association-mallouestan/benchpress:<tag>` to GitHub Container
-Registry. It authenticates with the workflow's `GITHUB_TOKEN`.
+In GitHub Actions, run **Publish Docker image** with **Run workflow** and enter the image tag to publish. The workflow pushes `ghcr.io/association-mallouestan/benchpress:<tag>`.
 
-Event mappings can set `date-split` to a date field and add a `past-listing`.
-The primary listing then contains events dated today or later; the past listing
-contains earlier events, newest first. Both event listings are grouped by month.
+## Roadmap
 
-Collection mappings can set `sortBy` to a data field and `sortOrder` to `asc` or
-`desc` (ascending is the default). Date fields are sorted chronologically.
+- [ ] Improve `.mjs` support
+- [ ] YAML to front-end JS injection
+- [ ] Component schemas & declarative data binding
+- [ ] Update `benchpress-plate` starter template

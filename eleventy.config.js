@@ -99,16 +99,25 @@ export default async function (eleventyConfig) {
     const listings = [];
     if (entry.listing?.pagination?.size > 0) {
       listings.push({
-        collection: `${entry.collection}${entry["date-split"] ? "Upcoming" : ""}`,
+        collection: entry.collection,
         path: entry.listing.path.replace(/^\/+|\/+$/g, ""),
         pageSize: entry.listing.pagination.size,
       });
     }
-    if (entry["past-listing"]?.pagination?.size > 0) {
+    const anteListing = entry["date-split"]?.["ante-listing"];
+    if (anteListing?.pagination?.size > 0) {
       listings.push({
-        collection: `${entry.collection}Past`,
-        path: entry["past-listing"].path.replace(/^\/+|\/+$/g, ""),
-        pageSize: entry["past-listing"].pagination.size,
+        collection: `${entry.collection}Ante`,
+        path: anteListing.path.replace(/^\/+|\/+$/g, ""),
+        pageSize: anteListing.pagination.size,
+      });
+    }
+    const postListing = entry["date-split"]?.["post-listing"];
+    if (postListing?.pagination?.size > 0) {
+      listings.push({
+        collection: `${entry.collection}Post`,
+        path: postListing.path.replace(/^\/+|\/+$/g, ""),
+        pageSize: postListing.pagination.size,
       });
     }
     return listings;
