@@ -1,10 +1,12 @@
 import pugPlugin from "@11ty/eleventy-plugin-pug";
 import yaml from "js-yaml";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import computeData, { isHttpUrl } from './src/_gen/computeData.js';
+import {
+  loadMainConfig,
+  loadThemeCacheConfig,
+  loadVirtualResources,
+} from './src/_gen/loadConfig.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
 import CacheCollections from './src/cache-collections.11ty.js';
@@ -17,49 +19,17 @@ import manage404 from './src/_gen/manage404.js';
 import manageRenderingMapping from './src/_gen/manageRenderingMapping.js';
 
 
-export function loadYamlDirectory(dirPath) {
-  const dataByFileName = {};
-
-  if (!fs.existsSync(dirPath)) {
-    return dataByFileName;
-  }
-
-  // Sort filenames alphabetically so iteration order is deterministic
-  const files = fs
-    .readdirSync(dirPath, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.(ya?ml)$/i.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b));
-
-  for (const file of files) {
-    const fullPath = path.join(dirPath, file);
-    const fileKey = path.parse(file).name; // "carpentry.yaml" -> "carpentry"
-    const rawContent = fs.readFileSync(fullPath, "utf8");
-
-    // yaml.load returns undefined for empty files; fallback to null or {}
-    dataByFileName[fileKey] = yaml.load(rawContent) ?? null;
-  }
-
-  return dataByFileName;
-}
-
-
 export default async function (eleventyConfig) {
 
   console.debug("============== Benchpress ==============");
   console.debug("> Getting ready to do the heavy lifting...");
 
-  const main = yaml.load(
-    await readFile("config/main.yml", "utf8")
-  );
+  const main = await loadMainConfig();
   const site = {
     url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
     basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
   };
   console.debug(`  * Loaded main config from config/main.yml`);
-
-  const cdata = loadYamlDirectory("config/data");
-  eleventyConfig.addGlobalData("data", cdata);
 
   eleventyConfig.addPlugin(pugPlugin);
 
@@ -67,7 +37,8 @@ export default async function (eleventyConfig) {
 
   await preprocessing(eleventyConfig)
 
-  eleventyConfig.addDataExtension("yml", yaml.load);
+  eleventyConfig.addDataExtension("yml, yaml", (contents) => yaml.load(contents));
+  eleventyConfig.addWatchTarget("config/");
   eleventyConfig.addGlobalData("site", site);
   console.debug(`  * Added global site data`);
   console.debug(`    -> Site URL: ${eleventyConfig.globalData.site.url}`);
@@ -79,12 +50,7 @@ export default async function (eleventyConfig) {
   const renderingMappings = mapping.filter((entry) => entry["passthrough-copy"] !== true);
   console.debug(`  * Loaded ${renderingMappings.length} rendering mappings and ${passthroughMappings.length} passthrough mappings from config/mappings/`);
 
-  const virtualResources = yaml.load(
-    await readFile("config/virtual.yml", "utf8")
-  );
-  if (!Array.isArray(virtualResources)) {
-    throw new Error("config/virtual.yml must contain a list of virtual resources.");
-  }
+  const virtualResources = await loadVirtualResources();
   if (virtualResources.length > 0) {
     console.debug(`  * Adding ${virtualResources.length} virtual resources from config/virtual.yml`);
     for (const [index, resource] of virtualResources.entries()) {
@@ -162,7 +128,7 @@ export default async function (eleventyConfig) {
     console.debug(`    -> Making service worker registration available for front-end caching`);
 
     console.debug(`    -> Setting up front-end caching configuration `);
-    const themeCacheConfig = yaml.load(await readFile("theme/cache.yaml", "utf8"));
+    const themeCacheConfig = await loadThemeCacheConfig();
     const precacheUrls = themeCacheConfig.precache || [];
     console.debug(`      - Loaded theme side cache configuration from theme/cache.yaml`);
 

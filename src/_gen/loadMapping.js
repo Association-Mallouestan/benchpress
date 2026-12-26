@@ -122,46 +122,42 @@ function validateMappingEntry(entry, filePath) {
         }
     }
 
-    if (Object.hasOwn(entry, "data-split") && Object.hasOwn(entry["date-split"], "key")) {
-        if(Object.hasOwn(entry["date-split"], "ante-split")) {
-            const anteListing = entry["date-split"]["ante-listing"];
-            if (!entry.collection || !entry["date-split"]) {
-                throw new Error(`${label} past-listing requires a collection with date-split.`);
-            }
-            if (
-                !anteListing ||
-                typeof anteListing !== "object" ||
-                Array.isArray(anteListing) ||
-                typeof anteListing.path !== "string" ||
-                !anteListing.path.trim() ||
-                typeof anteListing.layout !== "string" ||
-                !anteListing.layout.trim() ||
-                !Number.isSafeInteger(anteListing.pagination?.size) ||
-                anteListing.pagination.size <= 0
-            ) {
-                throw new Error(`${label} past-listing must define path, layout, and a positive pagination size.`);
-            }
+    if (Object.hasOwn(entry, "date-split")) {
+        const dateSplit = entry["date-split"];
+        if (!entry.collection) {
+            throw new Error(`${label} date-split requires a collection.`);
+        }
+        if (
+            !dateSplit ||
+            typeof dateSplit !== "object" ||
+            Array.isArray(dateSplit) ||
+            typeof dateSplit.key !== "string" ||
+            !dateSplit.key.trim()
+        ) {
+            throw new Error(`${label} date-split must be an object with a non-empty key.`);
         }
 
-        if(Object.hasOwn(entry["date-split"], "post-listing")) {
-            const postListing = entry["date-split"]["post-listing"];
-            if (!entry.collection || !entry["date-split"]) {
-                throw new Error(`${label} past-listing requires a collection with date-split.`);
-            }
+        const validateSplitListing = (fieldName) => {
+            if (!Object.hasOwn(dateSplit, fieldName)) return;
+
+            const listing = dateSplit[fieldName];
             if (
-                !postListing ||
-                typeof postListing !== "object" ||
-                Array.isArray(postListing) ||
-                typeof postListing.path !== "string" ||
-                !postListing.path.trim() ||
-                typeof postListing.layout !== "string" ||
-                !postListing.layout.trim() ||
-                !Number.isSafeInteger(postListing.pagination?.size) ||
-                anteListing.pagination.size <= 0
+                !listing ||
+                typeof listing !== "object" ||
+                Array.isArray(listing) ||
+                typeof listing.path !== "string" ||
+                !listing.path.trim() ||
+                typeof listing.layout !== "string" ||
+                !listing.layout.trim() ||
+                !Number.isSafeInteger(listing.pagination?.size) ||
+                listing.pagination.size <= 0
             ) {
-                throw new Error(`${label} past-listing must define path, layout, and a positive pagination size.`);
+                throw new Error(`${label} date-split ${fieldName} must define path, layout, and a positive pagination size.`);
             }
-        }
+        };
+
+        validateSplitListing("ante-listing");
+        validateSplitListing("post-listing");
     }
 
     return entry;

@@ -45,6 +45,7 @@ export default async function(eleventyConfig, main) {
 
             return pug.renderFile(path.join(componentDirectory, pugFiles[0]), {
                 collections: env?.collections ?? {},
+                data: env?.data ?? eleventyConfig.globalData?.data,
                 ...locals,
                 main,
                 md,

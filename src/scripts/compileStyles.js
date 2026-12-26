@@ -3,11 +3,9 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as sass from "sass";
-import yaml from "js-yaml";
+import { loadMainConfig } from "../_gen/loadConfig.js";
 
-const main = yaml.load(
-  await readFile("config/main.yml", "utf8")
-);
+const main = await loadMainConfig();
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const componentsDirectory = path.join(projectRoot, "theme", "_includes", "components");
