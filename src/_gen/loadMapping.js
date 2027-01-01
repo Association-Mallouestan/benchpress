@@ -1,7 +1,102 @@
 import { readdir, readFile } from "node:fs/promises";
 import yaml from "js-yaml";
+import { collectionViewCollectionName } from "./collectionViews.js";
 
 let mappingPromise;
+
+const collectionViewNamePattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const collectionViewOperators = new Set([
+    "eq",
+    "ne",
+    "in",
+    "not-in",
+    "contains",
+    "exists",
+    "not-exists",
+    "lt",
+    "lte",
+    "gt",
+    "gte",
+]);
+
+function isScalarValue(value) {
+    return (
+        (typeof value === "string" && value.trim().length > 0) ||
+        (typeof value === "number" && Number.isFinite(value)) ||
+        typeof value === "boolean" ||
+        (value instanceof Date && Number.isFinite(value.getTime()))
+    );
+}
+
+function validateViewListing(listing, label) {
+    if (
+        !listing ||
+        typeof listing !== "object" ||
+        Array.isArray(listing) ||
+        typeof listing.path !== "string" ||
+        !listing.path.trim() ||
+        typeof listing.layout !== "string" ||
+        !listing.layout.trim() ||
+        !Number.isSafeInteger(listing.pagination?.size) ||
+        listing.pagination.size <= 0 ||
+        (Object.hasOwn(listing.pagination, "generatePageOnEmptyData") &&
+            typeof listing.pagination.generatePageOnEmptyData !== "boolean")
+    ) {
+        throw new Error(`${label} must define path, layout, and a positive pagination size.`);
+    }
+}
+
+function validateCollectionView(name, view, entry, label) {
+    if (!collectionViewNamePattern.test(name)) {
+        throw new Error(`${label} collection-views names must be lowercase kebab-case.`);
+    }
+    if (!view || typeof view !== "object" || Array.isArray(view)) {
+        throw new Error(`${label} collection view "${name}" must be an object.`);
+    }
+
+    const where = view.where;
+    if (
+        !where ||
+        typeof where !== "object" ||
+        Array.isArray(where) ||
+        typeof where.field !== "string" ||
+        !where.field.trim() ||
+        typeof where.operator !== "string" ||
+        !collectionViewOperators.has(where.operator)
+    ) {
+        throw new Error(`${label} collection view "${name}" must define a field and supported operator.`);
+    }
+
+    if (["exists", "not-exists"].includes(where.operator)) {
+        if (Object.hasOwn(where, "value")) {
+            throw new Error(`${label} collection view "${name}" operator "${where.operator}" does not take a value.`);
+        }
+    } else if (["in", "not-in"].includes(where.operator)) {
+        if (
+            !Array.isArray(where.value) ||
+            where.value.length === 0 ||
+            where.value.some((value) => !isScalarValue(value))
+        ) {
+            throw new Error(`${label} collection view "${name}" operator "${where.operator}" requires a non-empty list of scalar values.`);
+        }
+    } else if (!isScalarValue(where.value)) {
+        throw new Error(`${label} collection view "${name}" operator "${where.operator}" requires a scalar value.`);
+    }
+
+    if (Object.hasOwn(view, "sortBy") && (typeof view.sortBy !== "string" || !view.sortBy.trim())) {
+        throw new Error(`${label} collection view "${name}" sortBy must be a non-empty field name.`);
+    }
+    if (
+        Object.hasOwn(view, "sortOrder") &&
+        ((!view.sortBy && !entry.sortBy) || !["asc", "desc"].includes(view.sortOrder))
+    ) {
+        throw new Error(`${label} collection view "${name}" sortOrder must be "asc" or "desc" and requires sortBy.`);
+    }
+
+    if (Object.hasOwn(view, "listing")) {
+        validateViewListing(view.listing, `${label} collection view "${name}" listing`);
+    }
+}
 
 function validateMappingEntry(entry, filePath) {
     const label = `mapping file "${filePath}"`;
@@ -9,7 +104,7 @@ function validateMappingEntry(entry, filePath) {
         throw new Error(`${label} must contain a mapping object.`);
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "past-listing", "date-split", "tag-listing", "folder-listing", "sortBy", "sortOrder", "index-as-root"];
+    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "past-listing", "date-split", "collection-views", "tag-listing", "folder-listing", "sortBy", "sortOrder", "index-as-root"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
@@ -122,6 +217,39 @@ function validateMappingEntry(entry, filePath) {
         }
     }
 
+    if (Object.hasOwn(entry, "collection-views")) {
+        const views = entry["collection-views"];
+        if (!entry.collection) {
+            throw new Error(`${label} collection-views requires a collection.`);
+        }
+        if (!views || typeof views !== "object" || Array.isArray(views)) {
+            throw new Error(`${label} collection-views must be an object keyed by view name.`);
+        }
+
+        const reservedCollectionNames = new Set();
+        if (entry["tag-listing"]) {
+            reservedCollectionNames.add(`${entry.collection}Tags`);
+        }
+        if (entry["folder-listing"]) {
+            reservedCollectionNames.add(`${entry.collection}Folders`);
+        }
+        if (entry["date-split"]?.["ante-listing"]) {
+            reservedCollectionNames.add(`${entry.collection}Ante`);
+        }
+        if (entry["date-split"]?.["post-listing"]) {
+            reservedCollectionNames.add(`${entry.collection}Post`);
+        }
+
+        for (const [name, view] of Object.entries(views)) {
+            validateCollectionView(name, view, entry, label);
+            const collectionName = collectionViewCollectionName(entry.collection, name);
+            if (reservedCollectionNames.has(collectionName)) {
+                throw new Error(`${label} collection view "${name}" conflicts with another derived collection.`);
+            }
+            reservedCollectionNames.add(collectionName);
+        }
+    }
+
     if (Object.hasOwn(entry, "date-split")) {
         const dateSplit = entry["date-split"];
         if (!entry.collection) {
@@ -139,21 +267,7 @@ function validateMappingEntry(entry, filePath) {
 
         const validateSplitListing = (fieldName) => {
             if (!Object.hasOwn(dateSplit, fieldName)) return;
-
-            const listing = dateSplit[fieldName];
-            if (
-                !listing ||
-                typeof listing !== "object" ||
-                Array.isArray(listing) ||
-                typeof listing.path !== "string" ||
-                !listing.path.trim() ||
-                typeof listing.layout !== "string" ||
-                !listing.layout.trim() ||
-                !Number.isSafeInteger(listing.pagination?.size) ||
-                listing.pagination.size <= 0
-            ) {
-                throw new Error(`${label} date-split ${fieldName} must define path, layout, and a positive pagination size.`);
-            }
+            validateViewListing(dateSplit[fieldName], `${label} date-split ${fieldName}`);
         };
 
         validateSplitListing("ante-listing");

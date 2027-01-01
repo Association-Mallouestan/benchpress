@@ -16,6 +16,7 @@ import CacheCollections from './src/cache-collections.11ty.js';
 import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 import { createHelpers } from './src/_gen/helpers.js';
+import { getCollectionViews } from './src/_gen/collectionViews.js';
 import preprocessing from './src/_gen/preprocessing.js';
 import manageRobotsTxt from './src/_gen/robots.js';
 import manage404 from './src/_gen/manage404.js';
@@ -31,7 +32,8 @@ export default async function (eleventyConfig) {
   const themeDir = resolveThemeDir(main);
   const site = {
     url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
-    basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
+    basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/",
+    dateTimezone: main["date-timezone"] || "UTC",
   };
   console.debug(`  * Loaded main config from config/main.yml`);
   console.debug(`  * Using theme directory: ${themeDir}`);
@@ -108,21 +110,14 @@ export default async function (eleventyConfig) {
         pageSize: entry.listing.pagination.size,
       });
     }
-    const anteListing = entry["date-split"]?.["ante-listing"];
-    if (anteListing?.pagination?.size > 0) {
-      listings.push({
-        collection: `${entry.collection}Ante`,
-        path: anteListing.path.replace(/^\/+|\/+$/g, ""),
-        pageSize: anteListing.pagination.size,
-      });
-    }
-    const postListing = entry["date-split"]?.["post-listing"];
-    if (postListing?.pagination?.size > 0) {
-      listings.push({
-        collection: `${entry.collection}Post`,
-        path: postListing.path.replace(/^\/+|\/+$/g, ""),
-        pageSize: postListing.pagination.size,
-      });
+    for (const view of getCollectionViews(entry)) {
+      if (view.listing?.pagination?.size > 0) {
+        listings.push({
+          collection: view.collectionName,
+          path: view.listing.path.replace(/^\/+|\/+$/g, ""),
+          pageSize: view.listing.pagination.size,
+        });
+      }
     }
     return listings;
   });
@@ -227,7 +222,7 @@ export default async function (eleventyConfig) {
   const permalinkData = createPermalinkData(renderingMappings);
   eleventyConfig.addGlobalData("permalink", () => permalinkData);
 
-  manageRenderingMapping(eleventyConfig, renderingMappings);
+  manageRenderingMapping(eleventyConfig, renderingMappings, site.dateTimezone);
 
   // Manage 404 page based on an expected 404.md file in /content
   await manage404(eleventyConfig, main);

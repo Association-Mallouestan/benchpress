@@ -30,6 +30,16 @@ export async function loadMainConfig(filePath = "config/main.yml") {
   if (!isPlainObject(main)) {
     throw new Error(`"${filePath}" must contain a YAML mapping object.`);
   }
+  if (Object.hasOwn(main, "date-timezone")) {
+    if (typeof main["date-timezone"] !== "string" || !main["date-timezone"].trim()) {
+      throw new Error(`"${filePath}" date-timezone must be a non-empty IANA time zone.`);
+    }
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: main["date-timezone"] });
+    } catch (error) {
+      throw new Error(`"${filePath}" date-timezone must be a valid IANA time zone.`, { cause: error });
+    }
+  }
   return main;
 }
 

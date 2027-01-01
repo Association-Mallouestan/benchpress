@@ -22,6 +22,7 @@ Controls global site settings, styles, 404 handling, `robots.txt`, and front-end
 ```yaml
 site-url: "https://example.com/"
 base-path: "/"
+date-timezone: Europe/Paris  # Used for date-based collection view comparisons; defaults to UTC
 theme: themes/modern  # Optional relative path (defaults to "theme"; override with THEME_DIR env var)
 
 404-page:
@@ -101,33 +102,72 @@ folder-listing:
       title: Introduction
 ```
 
-### Date-split collections (`ante-listing` / `post-listing`)
+### Collection views
 
-Use `date-split` to partition a collection into items **before today** (`<collection>Ante`, newest first) and **today or later** (`<collection>Post`, soonest first). Both are validated by `loadMapping.js` and registered in `sitemap.xml`:
+Define named, filtered views over a collection with `collection-views`. Views are independent and may overlap. Each view is available as `<collection><ViewName>` (for example, `eventsUpcoming`) to templates and can optionally have its own paginated listing:
 
 ```yaml
 collection: events
 source: events
 permalink: /events/:slug
 layout: event
-sortBy: startDate
-sortOrder: desc
 
+collection-views:
+  upcoming:
+    where:
+      field: startDate
+      operator: gte
+      value: today
+    sortBy: startDate
+    sortOrder: asc
+    listing:
+      path: events/upcoming
+      layout: event-list
+      pagination:
+        size: 12
+  past:
+    where:
+      field: startDate
+      operator: lt
+      value: today
+    sortBy: startDate
+    sortOrder: desc
+    listing:
+      path: events/past
+      layout: event-list
+      pagination:
+        size: 12
+  featured:
+    where:
+      field: featured
+      operator: eq
+      value: true
+```
+
+`where` supports `eq`, `ne`, `in`, `not-in`, `contains`, `exists`, `not-exists`, `lt`, `lte`, `gt`, and `gte`. Membership operators work with scalar values or arrays such as `tags`; range operators compare numbers or dates. The special value `today` means the current calendar date in `date-timezone` from `config/main.yml` (UTC by default), so date-only events stay upcoming for their whole date.
+
+When a view defines `listing`, Benchpress creates the listing template and includes its paginated URLs in `sitemap.xml`. A view without `listing` is still available to templates without generating a page.
+
+### Legacy date-split
+
+Existing mappings can continue using `date-split`; it is shorthand for `ante` (`<collection>Ante`, before today, newest first) and `post` (`<collection>Post`, today or later, soonest first) collection views:
+
+```yaml
 date-split:
   key: startDate
   ante-listing:
-    path: evenements/passes
+    path: events/past
     layout: event-list
     pagination:
       size: 12
-      generatePageOnEmptyData: true
   post-listing:
-    path: evenements/a-venir
+    path: events/upcoming
     layout: event-list
     pagination:
       size: 12
-      generatePageOnEmptyData: true
 ```
+
+New mappings should use `collection-views` for clearer names and additional filters.
 
 ### Passthrough copy mapping
 
@@ -138,7 +178,7 @@ output: true
 destination: assets/images
 ```
 
-Passthrough mappings cannot be combined with rendering fields (`permalink`, `layout`, `collection`, `listing`, `date-split`, `tag-listing`, `folder-listing`, `sortBy`, `sortOrder`, `index-as-root`).
+Passthrough mappings cannot be combined with rendering fields (`permalink`, `layout`, `collection`, `listing`, `date-split`, `collection-views`, `tag-listing`, `folder-listing`, `sortBy`, `sortOrder`, `index-as-root`).
 
 ---
 

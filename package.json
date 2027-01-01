@@ -4,7 +4,7 @@
    "type": "module",
    "description": "Build static sites from content, config, and theme inputs.",
    "scripts": {
-      "test": "echo \"Error: no test specified\" && exit 1",
+      "test": "node --test",
       "styles": "node src/scripts/compileStyles.js",
       "styles:watch": "node src/scripts/compileStyles.js --watch",
       "scripts": "node src/scripts/compileScripts.js",

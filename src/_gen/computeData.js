@@ -105,6 +105,9 @@ export function computePermalink(mapping, data) {
         const listingPaths = [
             entry.listing?.path,
             entry["past-listing"]?.path,
+            ...Object.values(entry["collection-views"] ?? {}).map(
+                (view) => view.listing?.path
+            ),
             entry["date-split"]?.["ante-listing"]?.path,
             entry["date-split"]?.["post-listing"]?.path,
         ]

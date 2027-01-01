@@ -16,7 +16,7 @@ Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service work
 
 - **Unified components** usable from both Markdown (` ```component ` YAML blocks) and Pug layouts (`helpers.component`), with shared globals and isolated page context
 - **Front-end asset bundling** powered by `esbuild` and `sass`, with filename-based JS splitting (`main.js`, named bundles, and standalone `*.chunk.js`) and pluggable external style pipelines (Tailwind v4, UnoCSS, PostCSS, etc.)
-- **Config-driven collections** with automatic listings, `date-split` (`ante-listing` / `post-listing`), sorting, tag listings, folder listings, passthrough copy, and external virtual resources
+- **Config-driven collections** with automatic listings, filtered `collection-views` (including legacy `date-split`), sorting, tag listings, folder listings, passthrough copy, and external virtual resources
 - **Centralized YAML data loading** with live watching via Eleventy's native data cascade
 - **Built-in site essentials**: `sitemap.xml`, configurable `robots.txt`, `404.html`, draft filtering, and optional service worker caching
 

@@ -1,10 +1,15 @@
 
 import { buildTagPages } from './tagging.js';
 import { buildFolderPages } from './foldering.js';
+import {
+    createCollectionViewFilter,
+    getCollectionViews,
+    sortCollectionItems,
+} from './collectionViews.js';
 import createTagListingsTemplate from './../tag-listings.11ty.js';
 import createFolderListingsTemplate from './../folder-listings.11ty.js';
 
-export default function manageRenderingMappings(eleventyConfig, renderingMappings) {
+export default function manageRenderingMappings(eleventyConfig, renderingMappings, dateTimezone = "UTC") {
     console.debug(`> Processing rendering mappings for collections`);
     for (const map of renderingMappings) {
         // Check if the necessary properties exist before proceeding
@@ -14,6 +19,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
         console.debug("  * Processing rendering specifications for ", map.collection)
 
         const listTemplateRelPaths = [];
+        const collectionViews = getCollectionViews(map);
 
         // Handle tag listings if specified in the mapping
         if (map["tag-listing"]) {
@@ -83,7 +89,6 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
             listTemplateRelPaths.push(map.listing.path);
             console.debug("    -> Setting up main listing for this collection");
 
-            // Check if collection is set up for a date-split listing
             eleventyConfig.addTemplate(`${map.listing.path}/index.md`, "", {
                 layout: `layouts/${map.listing.layout}.pug`,
                 pagination: {
@@ -95,50 +100,21 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
             console.debug("      - Added template for the main listing");
         }
 
-        // Manage a date-split listing if specified in the mapping
-        if (map["date-split"]) {
-            if (!map["date-split"].key) {
-                throw new Error(`Date-split listing for "${map.collection}" requires a "key" property to know which date field to use.`);
-            } else if (!map["date-split"]["ante-listing"] && !map["date-split"]["post-listing"]) {
-                throw new Error(`Date-split listing for "${map.collection}" requires at least one of "ante-listing" or "post-listing" to be defined.`);
-            }
-            console.debug("    -> Splitting the collection by date using the property: ", map["date-split"].key);
+        for (const view of collectionViews) {
+            if (!view.listing) continue;
 
-            if (map["date-split"]["ante-listing"]) {
-                const anteListing = map["date-split"]["ante-listing"];
-                if (!(anteListing.path && anteListing.layout)) {
-                    throw new Error(`Date-split "ante-listing" for "${map.collection}" requires a "path" and "layout" properties.`);
-                }
-                listTemplateRelPaths.push(anteListing.path);
-
-                eleventyConfig.addTemplate(`${anteListing.path}/index.md`, "", {
-                    layout: `layouts/${anteListing.layout}.pug`,
-                    pagination: {
-                        ...anteListing.pagination,
-                        data: `collections.${map.collection}Ante`,
-                        alias: `${map.collection}Ante`,
-                    },
-                });
-                console.debug("      - An ante collection has been set up with at", anteListing.path);
-            }
-
-            if (map["date-split"]["post-listing"]) {
-                const postListing = map["date-split"]["post-listing"];
-                if (!(postListing.path && postListing.layout)) {
-                    throw new Error(`Date-split listing for "${map.collection}" requires when "post-collection" is defined a "path" and "layout" properties.`);
-                }
-                listTemplateRelPaths.push(postListing.path);
-
-                eleventyConfig.addTemplate(`${postListing.path}/index.md`, "", {
-                    layout: `layouts/${postListing.layout}.pug`,
-                    pagination: {
-                        ...postListing.pagination,
-                        data: `collections.${map.collection}Post`,
-                        alias: `${map.collection}Post`,
-                    },
-                });
-                console.debug("      - An post collection has been set up at: ", postListing.path);
-            }
+            const listing = view.listing;
+            const listingPath = listing.path.replace(/^\/+|\/+$/g, "");
+            listTemplateRelPaths.push(listing.path);
+            eleventyConfig.addTemplate(`${listingPath}/index.md`, "", {
+                layout: `layouts/${listing.layout}.pug`,
+                pagination: {
+                    ...listing.pagination,
+                    data: `collections.${view.collectionName}`,
+                    alias: view.collectionName,
+                },
+            });
+            console.debug(`      - Added ${view.name} collection view listing at ${listing.path}`);
         }
 
         const listingTemplatePaths = new Set(
@@ -159,36 +135,7 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
                 );
             });
 
-            //Sort the collection depeding  
-            if (map.sortBy) {
-                const direction = map.sortOrder === "desc" ? -1 : 1;
-                items.sort((a, b) => {
-                    const left = a.data[map.sortBy];
-                    const right = b.data[map.sortBy];
-                    const compareAsDates =
-                        map.sortBy === "date" ||
-                        left instanceof Date ||
-                        right instanceof Date;
-                    if (compareAsDates) {
-                        const leftDate = left instanceof Date
-                            ? left.getTime()
-                            : typeof left === "string" && left.trim()
-                                ? new Date(left).getTime()
-                                : Number.NaN;
-                        const rightDate = right instanceof Date
-                            ? right.getTime()
-                            : typeof right === "string" && right.trim()
-                                ? new Date(right).getTime()
-                                : Number.NaN;
-                        if (Number.isFinite(leftDate) && Number.isFinite(rightDate)) {
-                            return direction * (leftDate - rightDate);
-                        }
-                    }
-                    return direction * String(left ?? "").localeCompare(String(right ?? ""));
-                });
-            }
-
-            return items;
+            return sortCollectionItems(items, map.sortBy, map.sortOrder);
         };
 
         // Add the collection to eleventy
@@ -196,42 +143,16 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
         console.debug("    -> Declaring the collection with eleventy");
 
 
-        // Filter and sort the date-split if declared
-        if (map["date-split"]) {
-            const dateField = map["date-split"].key;
-            const today = new Date();
-            
-            const createDateCollection = (ante) => (collectionApi) => {
-                console.log(`  * Generating split collection (ante: ${ante})`);
-                const dateMappedItems = getMappedItems(collectionApi)
-                    .map((item) => ({
-                        item,
-                        date: new Date(item.data[dateField]),
-                    }))
-                    .filter(({ date }) => !Number.isNaN(date.getTime())); // Guard against invalid/missing dates
-                
-                const filteredDateMappedItems = dateMappedItems
-                    .filter(({ date }) => (ante ? date < today : date >= today))
-                    .sort((a, b) => (ante ? b.date - a.date : a.date - b.date))
-                    .map(({ item }) => item);
-
-                console.debug("    -> Filtered and sorted", filteredDateMappedItems.length, "from the collection");
-                return filteredDateMappedItems; // <-- Missing return
-            };
-
-            if (map["date-split"]["ante-listing"]) {
-                eleventyConfig.addCollection(
-                    `${map.collection}Ante`,
-                    createDateCollection(true)
+        for (const view of collectionViews) {
+            const filterItem = createCollectionViewFilter(view.where, {
+                timeZone: dateTimezone,
+            });
+            eleventyConfig.addCollection(view.collectionName, (collectionApi) => {
+                const items = getMappedItems(collectionApi).filter((item) =>
+                    filterItem(item.data)
                 );
-            }
-
-            if (map["date-split"]["post-listing"]) {
-                eleventyConfig.addCollection(
-                    `${map.collection}Post`,
-                    createDateCollection(false)
-                );
-            }
+                return sortCollectionItems(items, view.sortBy, view.sortOrder);
+            });
         }
     }
 }
