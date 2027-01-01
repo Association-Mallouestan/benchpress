@@ -58,7 +58,7 @@ test("mapping settings require camelCase, including view names", () => {
     }, "mapping.yml"));
 });
 
-test("main and virtual config reject renamed kebab-case settings", async () => {
+test("main settings require camelCase but virtual resource data preserves its fields", async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "benchpress-config-case-"));
     const mainPath = path.join(directory, "main.yml");
     const virtualPath = path.join(directory, "virtual.yml");
@@ -71,8 +71,17 @@ test("main and virtual config reject renamed kebab-case settings", async () => {
         await writeFile(mainPath, "dateTimezone: Europe/Paris\n");
         assert.equal((await loadMainConfig(mainPath)).dateTimezone, "Europe/Paris");
 
-        await writeFile(virtualPath, "- external-url: https://example.com/\n");
-        await assert.rejects(loadVirtualResources(virtualPath), /external-url.*must use camelCase/);
+        await writeFile(virtualPath, [
+            "- external-url: https://example.com/",
+            "  cover-picture: /assets/cover.svg",
+            "  collection: articles",
+        ].join("\n"));
+        assert.deepEqual(await loadVirtualResources(virtualPath), [{
+            "external-url": "https://example.com/",
+            externalUrl: "https://example.com/",
+            "cover-picture": "/assets/cover.svg",
+            collection: "articles",
+        }]);
     } finally {
         await rm(directory, { recursive: true, force: true });
     }

@@ -2,7 +2,7 @@
 
 Benchpress preloads site configuration from `config/` (watched automatically during `npm run dev`), while template data in `data/` is loaded recursively through Eleventy's native data cascade (`dir.data: "../data/"`).
 
-Benchpress configuration option names use camelCase exclusively; old kebab-case option names are rejected with an error. This applies to `config/main.yml`, mapping options, virtual-resource options, cache settings, and component options. User-defined content fields and URL/path values are data, not Benchpress option names.
+Benchpress configuration option names use camelCase exclusively; old kebab-case option names are rejected with an error. This applies to `config/main.yml`, mapping options, cache settings, and component options. User-defined content fields—including fields in `data/` and `config/virtual.yml`—are data, not Benchpress option names, and retain their original names.
 
 For example, rename `site-url` to `siteUrl`, `base-path` to `basePath`, `date-timezone` to `dateTimezone`, `404-page` to `pageNotFound`, `front-caching` to `frontCaching`, `collection-views` to `collectionViews`, `date-split` to `dateSplit`, `tag-listing` to `tagListing`, `folder-listing` to `folderListing`, `passthrough-copy` to `passthroughCopy`, and `index-as-root` to `indexAsRoot`. Nested options follow the same convention (`anteListing`, `postListing`, `cachePrefix`, `sitemapPageLimit`, `defaultSeconds`, and `imagesSeconds`).
 
@@ -155,7 +155,7 @@ Lists external resources that should appear inside a configured collection witho
     - technique
 ```
 
-Each entry must reference a valid `collection` from `config/mappings/` and provide an absolute HTTP(S) `externalUrl`.
+Each entry must reference a valid `collection` from `config/mappings/` and provide an absolute HTTP(S) `externalUrl`. The content field `external-url` is also accepted and normalized to `externalUrl`; other fields are preserved as written.
 
 ---
 

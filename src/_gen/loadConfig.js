@@ -65,12 +65,16 @@ export async function loadVirtualResources(filePath = "config/virtual.yml") {
   if (!Array.isArray(virtualResources)) {
     throw new Error(`"${filePath}" must contain a list of virtual resources.`);
   }
-  for (const [index, resource] of virtualResources.entries()) {
-    if (isPlainObject(resource) && Object.hasOwn(resource, "external-url")) {
-      throw new Error(`"${filePath}" virtual resource ${index + 1} setting "external-url" must use camelCase (externalUrl).`);
+  return virtualResources.map((resource) => {
+    if (
+      !isPlainObject(resource) ||
+      !Object.hasOwn(resource, "external-url") ||
+      Object.hasOwn(resource, "externalUrl")
+    ) {
+      return resource;
     }
-  }
-  return virtualResources;
+    return { ...resource, externalUrl: resource["external-url"] };
+  });
 }
 
 export function resolveThemeDir(main = {}, env = process.env) {
