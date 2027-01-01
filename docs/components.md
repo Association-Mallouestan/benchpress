@@ -4,16 +4,18 @@ Benchpress provides a single unified component renderer ([renderComponent.js](..
 
 ## Directory layout & lookup order
 
-Components live under `theme/_includes/components/`. Given a component name `<name>` (letters, numbers, underscores, or hyphens), Benchpress resolves the template in this order:
+Reusable components live under `components/`, with optional per-site overrides in `theme/_includes/components/`. Given a component name `<name>` (letters, numbers, underscores, or hyphens), Benchpress checks `theme/_includes/components/` first and falls back to `components/`.
 
-1. `theme/_includes/components/<name>/<name>.pug`
-2. If `theme/_includes/components/<name>/` contains **exactly one** `.pug` file, that file is used (multiple `.pug` files without `<name>.pug` throws an error)
-3. `theme/_includes/components/<name>.pug`
+Within each directory, Benchpress resolves the template in this order:
 
-Optional styles and scripts can live right next to the component `.pug` file:
+1. `<dir>/<name>/<name>.pug`
+2. If `<dir>/<name>/` contains **exactly one** `.pug` file, that file is used (multiple `.pug` files without `<name>.pug` throws an error)
+3. `<dir>/<name>.pug`
+
+Optional styles and scripts can live right next to the component `.pug` file. When a top-level component folder or matching asset file exists in `theme/_includes/components/`, the corresponding entry in `components/` is skipped so overrides replace the shared component cleanly:
 
 ```text
-theme/_includes/components/
+components/
 └── contact-form/
     ├── contact-form.pug       # Markup
     ├── contact-form.scss      # Auto-imported into style.css
@@ -51,6 +53,30 @@ Call `helpers.component(name, props, ctx)`:
 != helpers.component('my-component', { heading: 'Hello' }, locals)
 ```
 
+## Loading default props with `from-data`
+
+Any component (from Markdown or Pug) can optionally pull default props from global data loaded from `data/` using `from-data`:
+
+````markdown
+```component
+name: grid-list
+from-data: courses          # Supports dot-paths (e.g. catalog.courses)
+title: Nos stages           # Explicit props always override data values
+```
+````
+
+In Pug:
+
+```pug
+!= helpers.component('grid-list', { 'from-data': 'courses', title: 'Nos stages' }, locals)
+```
+
+Resolution rules:
+- If the target value is a **plain object**, its properties are shallow-merged into `props`.
+- If the target value is an **array**, it is bound to `items` (i.e. `{ items: value }`).
+- Explicit props always override values loaded via `from-data`.
+- Paths that do not exist, use forbidden prototype keys (`__proto__`, `constructor`, `prototype`), or resolve to a non-object/non-array throw an error with the source file path.
+
 ## Context contract inside a component
 
 Both Markdown and Pug call sites receive the same variables:
@@ -58,8 +84,8 @@ Both Markdown and Pug call sites receive the same variables:
 | Variable | Description |
 | --- | --- |
 | `site`, `data`, `collections`, `navigation`, `page`, `helpers`, `main`, `md`, `eleventyConfig` | Shared globals (available in both Markdown and Pug) |
-| `...props` | Explicit props passed to the component (spread at top level; always win over globals) |
-| `props` | Raw props object (useful for kebab-case keys like `props["by-tag"]`) |
+| `...props` | Merged props from `from-data` (if any) and explicit props (spread at top level; explicit props always win) |
+| `props` | Raw merged props object (useful for kebab-case keys like `props["by-tag"]`) |
 | `ctx` | Full page/layout context (`env` in Markdown, or `locals` passed to `helpers.component`). Kept namespaced so page frontmatter like `ctx.title` never leaks into a component's own `title` prop. |
 
 Pug template caching is enabled when `NODE_ENV=production` and disabled in development so component edits reload immediately.

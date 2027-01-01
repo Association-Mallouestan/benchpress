@@ -51,6 +51,7 @@ export default async function (eleventyConfig) {
 
   eleventyConfig.addDataExtension("yml, yaml", (contents) => yaml.load(contents));
   eleventyConfig.addWatchTarget("config/");
+  eleventyConfig.addWatchTarget("components/");
   eleventyConfig.addGlobalData("site", site);
   console.debug(`  * Added global site data`);
   console.debug(`    -> Site URL: ${eleventyConfig.globalData.site.url}`);

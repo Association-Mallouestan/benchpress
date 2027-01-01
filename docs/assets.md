@@ -14,7 +14,7 @@ eleventy  ──▶  npm run styles  ──▶  npm run scripts
 
 ## JavaScript bundling (`compileScripts.js`)
 
-Powered by `esbuild`. Recursively scans `theme/assets/js/` and `theme/_includes/components/` for `.js` and `.mjs` files (sorted alphabetically) and writes minified IIFE bundles (`target: es2020`) to `_site/assets/theme/js/`.
+Powered by `esbuild`. Recursively scans `theme/assets/js/`, `components/`, and `theme/_includes/components/` (with theme overrides replacing matching shared components) for `.js` and `.mjs` files (sorted alphabetically) and writes minified IIFE bundles (`target: es2020`) to `_site/assets/theme/js/`.
 
 ### Filename-based rules
 
@@ -39,7 +39,7 @@ Benchpress is intentionally CSS-framework-agnostic. It ships only `sass` and `es
 ### Built-in SCSS / Sass
 
 1. Reads `theme/styles/style.<type>` (`type` defaults to `scss`). If the file does not exist, the Sass step is skipped cleanly.
-2. Auto-discovers all `*.scss` / `*.sass` files under `theme/_includes/components/` (sorted alphabetically) and imports them after `style.<type>` via a virtual `@use` entry — so `style.scss` may freely contain regular CSS rules as well as `@use` rules.
+2. Auto-discovers all `*.scss` / `*.sass` files under `components/` and `theme/_includes/components/` (with theme overrides replacing matching shared components, sorted alphabetically) and imports them after `style.<type>` via a virtual `@use` entry — so `style.scss` may freely contain regular CSS rules as well as `@use` rules.
 3. Minifies the compiled CSS with `esbuild` and writes it to `_site/assets/theme/css/style.css`.
 
 ### Optional external pipelines (`styles.pipelines`)

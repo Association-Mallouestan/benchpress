@@ -2,12 +2,17 @@ import { existsSync, watch } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import * as esbuild from "esbuild";
+import { findComponentAssets } from "../_gen/componentAssets.js";
 
 const SCRIPT_EXTENSIONS = /\.(js|mjs)$/i;
 const PROJECT_ROOT = process.cwd();
+const THEME_JS_DIR = path.join(PROJECT_ROOT, "theme", "assets", "js");
+const THEME_COMPONENTS_DIR = path.join(PROJECT_ROOT, "theme", "_includes", "components");
+const SHARED_COMPONENTS_DIR = path.join(PROJECT_ROOT, "components");
 const SOURCE_DIRS = [
-  path.join(PROJECT_ROOT, "theme", "assets", "js"),
-  path.join(PROJECT_ROOT, "theme", "_includes", "components"),
+  THEME_JS_DIR,
+  THEME_COMPONENTS_DIR,
+  SHARED_COMPONENTS_DIR,
 ];
 const OUTPUT_DIR = path.join(PROJECT_ROOT, "_site", "assets", "theme", "js");
 
@@ -77,10 +82,17 @@ export function groupScripts(scriptPaths) {
   return groups;
 }
 
-async function compileScripts({ sourceDirs = SOURCE_DIRS, outputDir = OUTPUT_DIR, isWatch = false } = {}) {
+async function compileScripts({ sourceDirs = null, outputDir = OUTPUT_DIR, isWatch = false } = {}) {
   const allScripts = [];
-  for (const dir of sourceDirs) {
-    allScripts.push(...(await findScripts(dir)));
+  if (sourceDirs) {
+    for (const dir of sourceDirs) {
+      allScripts.push(...(await findScripts(dir)));
+    }
+  } else {
+    allScripts.push(...(await findScripts(THEME_JS_DIR)));
+    allScripts.push(
+      ...(await findComponentAssets(THEME_COMPONENTS_DIR, SHARED_COMPONENTS_DIR, SCRIPT_EXTENSIONS))
+    );
   }
 
   if (allScripts.length === 0) {

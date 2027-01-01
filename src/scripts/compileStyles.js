@@ -1,34 +1,18 @@
 import { spawn } from "node:child_process";
 import { existsSync, watch } from "node:fs";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as esbuild from "esbuild";
 import * as sass from "sass";
+import { findComponentAssets } from "../_gen/componentAssets.js";
 import { loadMainConfig } from "../_gen/loadConfig.js";
 
 const PROJECT_ROOT = process.cwd();
-const COMPONENTS_DIR = path.join(PROJECT_ROOT, "theme", "_includes", "components");
+const THEME_COMPONENTS_DIR = path.join(PROJECT_ROOT, "theme", "_includes", "components");
+const SHARED_COMPONENTS_DIR = path.join(PROJECT_ROOT, "components");
 const STYLES_DIR = path.join(PROJECT_ROOT, "theme", "styles");
 const OUTPUT_DIR = path.join(PROJECT_ROOT, "_site", "assets", "theme", "css");
-
-async function findComponentStyles(directory) {
-  if (!existsSync(directory)) return [];
-
-  const entries = await readdir(directory, { withFileTypes: true });
-  const styles = [];
-
-  for (const entry of entries) {
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      styles.push(...(await findComponentStyles(entryPath)));
-    } else if (/\.(sass|scss)$/i.test(entry.name)) {
-      styles.push(entryPath);
-    }
-  }
-
-  return styles;
-}
 
 export function normalizePipelineOutput(output, outputDir = OUTPUT_DIR) {
   if (typeof output !== "string" || !output.trim()) {
@@ -133,8 +117,11 @@ async function compileSass(stylesheetPath, outputPath) {
     return false;
   }
 
-  const componentStyles = (await findComponentStyles(COMPONENTS_DIR))
-    .sort((left, right) => left.localeCompare(right));
+  const componentStyles = await findComponentAssets(
+    THEME_COMPONENTS_DIR,
+    SHARED_COMPONENTS_DIR,
+    /\.(sass|scss)$/i
+  );
   const componentImports = componentStyles.map((filePath, index) => {
     const relativePath = path
       .relative(path.dirname(stylesheetPath), filePath)
@@ -192,7 +179,7 @@ if (isDirectRun) {
     const watchers = [];
     const pipelineChildren = [];
 
-    for (const directory of [STYLES_DIR, COMPONENTS_DIR]) {
+    for (const directory of [STYLES_DIR, THEME_COMPONENTS_DIR, SHARED_COMPONENTS_DIR]) {
       if (!existsSync(directory)) continue;
 
       const watcher = watch(directory, { recursive: true }, (_eventType, filename) => {

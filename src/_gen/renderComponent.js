@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import pug from "pug";
 
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 function getIncludesDir() {
   return path.resolve(process.cwd(), "theme", "_includes");
 }
@@ -10,11 +12,17 @@ function getComponentsDir() {
   return path.join(getIncludesDir(), "components");
 }
 
-export function resolveComponentPath(componentName, componentsDir = getComponentsDir()) {
-  if (typeof componentName !== "string" || !/^[\w-]+$/.test(componentName)) {
-    throw new Error(
-      `Invalid component name "${componentName}". Expected letters, numbers, underscores, or hyphens (e.g. "card").`
-    );
+function getSharedComponentsDir() {
+  return path.resolve(process.cwd(), "components");
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function findComponentInDir(componentName, componentsDir) {
+  if (!fs.existsSync(componentsDir)) {
+    return null;
   }
 
   const nestedDir = path.join(componentsDir, componentName);
@@ -46,9 +54,92 @@ export function resolveComponentPath(componentName, componentsDir = getComponent
     return flatPath;
   }
 
+  return null;
+}
+
+export function resolveComponentPath(componentName, componentsDir = getComponentsDir()) {
+  if (typeof componentName !== "string" || !/^[\w-]+$/.test(componentName)) {
+    throw new Error(
+      `Invalid component name "${componentName}". Expected letters, numbers, underscores, or hyphens (e.g. "card").`
+    );
+  }
+
+  const found = findComponentInDir(componentName, componentsDir);
+  if (found) {
+    return found;
+  }
+
   throw new Error(
     `Component "${componentName}" not found under ${componentsDir}.`
   );
+}
+
+export function resolveComponentFile(
+  componentName,
+  {
+    themeComponentsDir = getComponentsDir(),
+    sharedComponentsDir = getSharedComponentsDir(),
+  } = {}
+) {
+  if (typeof componentName !== "string" || !/^[\w-]+$/.test(componentName)) {
+    throw new Error(
+      `Invalid component name "${componentName}". Expected letters, numbers, underscores, or hyphens (e.g. "card").`
+    );
+  }
+
+  const themePath = findComponentInDir(componentName, themeComponentsDir);
+  if (themePath) {
+    return {
+      filePath: themePath,
+      componentsDir: themeComponentsDir,
+      isOverride: true,
+    };
+  }
+
+  const sharedPath = findComponentInDir(componentName, sharedComponentsDir);
+  if (sharedPath) {
+    return {
+      filePath: sharedPath,
+      componentsDir: sharedComponentsDir,
+      isOverride: false,
+    };
+  }
+
+  throw new Error(
+    `Component "${componentName}" not found under ${themeComponentsDir} or ${sharedComponentsDir}.`
+  );
+}
+
+export function resolveFromData(dataPath, sources = []) {
+  if (typeof dataPath !== "string" || !dataPath.trim()) {
+    throw new Error(`"from-data" must be a non-empty dot-separated data path (e.g. "courses" or "site.hero").`);
+  }
+
+  const segments = dataPath.trim().split(".");
+  if (segments.some((segment) => !segment || FORBIDDEN_KEYS.has(segment))) {
+    throw new Error(`Invalid "from-data" path "${dataPath}".`);
+  }
+
+  for (const source of sources) {
+    if (!source || typeof source !== "object") continue;
+
+    let current = source;
+    let matched = true;
+
+    for (const segment of segments) {
+      if (current === null || typeof current !== "object" || !Object.hasOwn(current, segment)) {
+        matched = false;
+        break;
+      }
+      current = current[segment];
+    }
+
+    if (matched) {
+      return { found: true, value: current };
+    }
+  }
+
+  return { found: false, value: undefined };
 }
 
 function pickSharedGlobals(globals = {}, ctx = null) {
@@ -69,35 +160,67 @@ export function renderComponent(name, props = {}, options = {}) {
     ctx = null,
     globals = {},
     source = null,
+    themeComponentsDir = getComponentsDir(),
+    sharedComponentsDir = getSharedComponentsDir(),
   } = options;
 
   const includesDir = getIncludesDir();
-  const componentsDir = path.join(includesDir, "components");
+  const location = source ? ` (in ${source})` : "";
 
-  let filePath;
+  let resolved;
   try {
-    filePath = resolveComponentPath(name, componentsDir);
+    resolved = resolveComponentFile(name, { themeComponentsDir, sharedComponentsDir });
   } catch (error) {
-    const location = source ? ` (in ${source})` : "";
     throw new Error(`[component] ${error.message}${location}`, { cause: error });
   }
 
-  const safeProps = props && typeof props === "object" && !Array.isArray(props) ? props : {};
+  const safeProps = isPlainObject(props) ? props : {};
+  const { "from-data": fromDataPath, ...explicitProps } = safeProps;
   const sharedGlobals = pickSharedGlobals(globals, ctx);
 
+  let fromDataProps = {};
+  if (fromDataPath !== undefined) {
+    let lookup;
+    try {
+      lookup = resolveFromData(fromDataPath, [ctx, globals]);
+    } catch (error) {
+      throw new Error(`[component] ${error.message}${location}`, { cause: error });
+    }
+
+    if (!lookup.found) {
+      throw new Error(
+        `[component] "from-data" path "${fromDataPath}" was not found in global data${location}.`
+      );
+    }
+
+    if (Array.isArray(lookup.value)) {
+      fromDataProps = { items: lookup.value };
+    } else if (isPlainObject(lookup.value)) {
+      fromDataProps = lookup.value;
+    } else {
+      throw new Error(
+        `[component] "from-data" path "${fromDataPath}" must resolve to an object or array${location}.`
+      );
+    }
+  }
+
+  const mergedProps = {
+    ...fromDataProps,
+    ...explicitProps,
+  };
+
   const renderLocals = {
-    basedir: includesDir,
+    basedir: resolved.isOverride ? includesDir : resolved.componentsDir,
     cache: process.env.NODE_ENV === "production",
     ...sharedGlobals,
-    ...safeProps,
-    props: safeProps,
+    ...mergedProps,
+    props: mergedProps,
     ctx: ctx && typeof ctx === "object" ? ctx : {},
   };
 
   try {
-    return pug.renderFile(filePath, renderLocals);
+    return pug.renderFile(resolved.filePath, renderLocals);
   } catch (error) {
-    const location = source ? ` (in ${source})` : "";
     throw new Error(
       `[component] Failed to render "${name}"${location}: ${error.message}`,
       { cause: error }

@@ -1,11 +1,12 @@
 # Benchpress
 
-Benchpress is a static site builder layer on top of [11ty](https://www.11ty.dev/) designed for clean CI/CD builds and non-technical content workflows (such as exporting Google Docs to Markdown). It strictly separates a site into four directories:
+Benchpress is a static site builder layer on top of [11ty](https://www.11ty.dev/) designed for clean CI/CD builds and non-technical content workflows (such as exporting Google Docs to Markdown). It strictly separates a site into five directories:
 
 - `content/` — Markdown pages, articles, events, and media
 - `config/` — YAML configuration, collection mappings, and virtual resources (preloaded by Benchpress)
 - `data/` — YAML site data exposed to templates via Eleventy's native data cascade
-- `theme/` — Pug layouts, reusable components, styles, scripts, and static assets
+- `components/` — Reusable, self-contained UI blocks (`.pug`, `.scss`, `.js`), optionally overridden in `theme/_includes/components/`
+- `theme/` — Pug layouts, design tokens, styles, scripts, static assets, and optional component overrides
 
 Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service worker) is written exclusively to `_site/`.
 
@@ -50,7 +51,7 @@ Build the image from the `benchpress/` directory:
 docker build -t benchpress .
 ```
 
-All four input directories (`content`, `config`, `data`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
+All five input directories (`content`, `config`, `data`, `components`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
 
 ```sh
 mkdir -p _site
@@ -59,6 +60,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD/content:/app/content:ro" \
   -v "$PWD/config:/app/config:ro" \
   -v "$PWD/data:/app/data:ro" \
+  -v "$PWD/components:/app/components:ro" \
   -v "$PWD/theme:/app/theme:ro" \
   -v "$PWD/_site:/app/_site" \
   benchpress
