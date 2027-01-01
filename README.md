@@ -24,6 +24,7 @@ Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service work
 
 - **[Read the Benchpress documentation online](https://association-mallouestan.github.io/benchpress-docs/)**
 - [Configuration & Data](docs/configuration.md) — `config/main.yml`, `config/mappings/`, `config/virtual.yml`, `data/`, `robots.txt`, `404-page`, and front-end caching
+- [Collection Views](docs/collection-views.md) — define named filtered collections, listing pages, and date-aware views
 - [Components](docs/components.md) — folder structure, lookup order, Markdown & Pug usage, and the `props` / `ctx` context contract
 - [Front-end Assets](docs/assets.md) — JS bundling rules, SCSS compilation, minification, and external style pipelines (Tailwind, UnoCSS)
 

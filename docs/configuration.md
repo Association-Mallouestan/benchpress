@@ -104,53 +104,11 @@ folder-listing:
 
 ### Collection views
 
-Define named, filtered views over a collection with `collection-views`. Views are independent and may overlap. Each view is available as `<collection><ViewName>` (for example, `eventsUpcoming`) to templates and can optionally have its own paginated listing:
+Use `collection-views` to define named, filtered subsets of a collection. Views can overlap, support field operators, and optionally generate their own listings. The `today` value uses `date-timezone` from `config/main.yml` (UTC by default).
 
-```yaml
-collection: events
-source: events
-permalink: /events/:slug
-layout: event
+See [Collection Views](../collection-views/) for the full guide, operators, examples, and compatibility details.
 
-collection-views:
-  upcoming:
-    where:
-      field: startDate
-      operator: gte
-      value: today
-    sortBy: startDate
-    sortOrder: asc
-    listing:
-      path: events/upcoming
-      layout: event-list
-      pagination:
-        size: 12
-  past:
-    where:
-      field: startDate
-      operator: lt
-      value: today
-    sortBy: startDate
-    sortOrder: desc
-    listing:
-      path: events/past
-      layout: event-list
-      pagination:
-        size: 12
-  featured:
-    where:
-      field: featured
-      operator: eq
-      value: true
-```
-
-`where` supports `eq`, `ne`, `in`, `not-in`, `contains`, `exists`, `not-exists`, `lt`, `lte`, `gt`, and `gte`. Membership operators work with scalar values or arrays such as `tags`; range operators compare numbers or dates. The special value `today` means the current calendar date in `date-timezone` from `config/main.yml` (UTC by default), so date-only events stay upcoming for their whole date.
-
-When a view defines `listing`, Benchpress creates the listing template and includes its paginated URLs in `sitemap.xml`. A view without `listing` is still available to templates without generating a page.
-
-### Legacy date-split
-
-Existing mappings can continue using `date-split`; it is shorthand for `ante` (`<collection>Ante`, before today, newest first) and `post` (`<collection>Post`, today or later, soonest first) collection views:
+Existing mappings can continue using `date-split`; it creates the legacy `<collection>Ante` and `<collection>Post` views:
 
 ```yaml
 date-split:
@@ -166,8 +124,6 @@ date-split:
     pagination:
       size: 12
 ```
-
-New mappings should use `collection-views` for clearer names and additional filters.
 
 ### Passthrough copy mapping
 
