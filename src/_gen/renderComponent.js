@@ -160,11 +160,12 @@ export function renderComponent(name, props = {}, options = {}) {
     ctx = null,
     globals = {},
     source = null,
-    themeComponentsDir = getComponentsDir(),
+    themeIncludesDir = getIncludesDir(),
+    themeComponentsDir = path.join(themeIncludesDir, "components"),
     sharedComponentsDir = getSharedComponentsDir(),
   } = options;
 
-  const includesDir = getIncludesDir();
+  const includesDir = themeIncludesDir;
   const location = source ? ` (in ${source})` : "";
 
   let resolved;

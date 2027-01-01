@@ -22,6 +22,7 @@ Controls global site settings, styles, 404 handling, `robots.txt`, and front-end
 ```yaml
 site-url: "https://example.com/"
 base-path: "/"
+theme: themes/modern  # Optional relative path (defaults to "theme"; override with THEME_DIR env var)
 
 404-page:
   layout: bare        # Renders with layouts/bare

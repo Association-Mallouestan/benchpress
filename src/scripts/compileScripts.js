@@ -3,18 +3,22 @@ import { mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import * as esbuild from "esbuild";
 import { findComponentAssets } from "../_gen/componentAssets.js";
+import { loadMainConfig, resolveThemeDir } from "../_gen/loadConfig.js";
 
 const SCRIPT_EXTENSIONS = /\.(js|mjs)$/i;
 const PROJECT_ROOT = process.cwd();
-const THEME_JS_DIR = path.join(PROJECT_ROOT, "theme", "assets", "js");
-const THEME_COMPONENTS_DIR = path.join(PROJECT_ROOT, "theme", "_includes", "components");
 const SHARED_COMPONENTS_DIR = path.join(PROJECT_ROOT, "components");
-const SOURCE_DIRS = [
-  THEME_JS_DIR,
-  THEME_COMPONENTS_DIR,
-  SHARED_COMPONENTS_DIR,
-];
 const OUTPUT_DIR = path.join(PROJECT_ROOT, "_site", "assets", "theme", "js");
+
+function getThemePaths(themeDir = "theme") {
+  const themeJsDir = path.join(PROJECT_ROOT, themeDir, "assets", "js");
+  const themeComponentsDir = path.join(PROJECT_ROOT, themeDir, "_includes", "components");
+  return {
+    themeJsDir,
+    themeComponentsDir,
+    sourceDirs: [themeJsDir, themeComponentsDir, SHARED_COMPONENTS_DIR],
+  };
+}
 
 async function findScripts(directory) {
   if (!existsSync(directory)) return [];
@@ -82,16 +86,17 @@ export function groupScripts(scriptPaths) {
   return groups;
 }
 
-async function compileScripts({ sourceDirs = null, outputDir = OUTPUT_DIR, isWatch = false } = {}) {
+async function compileScripts({ sourceDirs = null, themeDir = "theme", outputDir = OUTPUT_DIR, isWatch = false } = {}) {
+  const { themeJsDir, themeComponentsDir } = getThemePaths(themeDir);
   const allScripts = [];
   if (sourceDirs) {
     for (const dir of sourceDirs) {
       allScripts.push(...(await findScripts(dir)));
     }
   } else {
-    allScripts.push(...(await findScripts(THEME_JS_DIR)));
+    allScripts.push(...(await findScripts(themeJsDir)));
     allScripts.push(
-      ...(await findComponentAssets(THEME_COMPONENTS_DIR, SHARED_COMPONENTS_DIR, SCRIPT_EXTENSIONS))
+      ...(await findComponentAssets(themeComponentsDir, SHARED_COMPONENTS_DIR, SCRIPT_EXTENSIONS))
     );
   }
 
@@ -157,14 +162,17 @@ const isDirectRun =
 
 if (isDirectRun) {
   const isWatch = process.argv.includes("--watch");
-  await compileScripts({ isWatch });
+  const main = await loadMainConfig();
+  const themeDir = resolveThemeDir(main);
+  const { sourceDirs } = getThemePaths(themeDir);
+  await compileScripts({ themeDir, isWatch });
 
   if (isWatch) {
     let compileTimer;
     let compileQueue = Promise.resolve();
     const watchers = [];
 
-    for (const directory of SOURCE_DIRS) {
+    for (const directory of sourceDirs) {
       if (!existsSync(directory)) continue;
 
       const watcher = watch(directory, { recursive: true }, (_eventType, filename) => {
@@ -173,7 +181,7 @@ if (isDirectRun) {
         clearTimeout(compileTimer);
         compileTimer = setTimeout(() => {
           compileQueue = compileQueue
-            .then(() => compileScripts({ isWatch: true }))
+            .then(() => compileScripts({ themeDir, isWatch: true }))
             .catch((error) => console.error("Failed to compile scripts:", error));
         }, 100);
       });

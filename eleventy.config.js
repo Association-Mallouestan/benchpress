@@ -8,6 +8,7 @@ import {
   loadMainConfig,
   loadThemeCacheConfig,
   loadVirtualResources,
+  resolveThemeDir,
 } from './src/_gen/loadConfig.js';
 import { loadMapping } from './src/_gen/loadMapping.js';
 import createPermalinkData from './src/_gen/permalink.js';
@@ -27,15 +28,17 @@ export default async function (eleventyConfig) {
   console.debug("> Getting ready to do the heavy lifting...");
 
   const main = await loadMainConfig();
+  const themeDir = resolveThemeDir(main);
   const site = {
     url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
     basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/"
   };
   console.debug(`  * Loaded main config from config/main.yml`);
+  console.debug(`  * Using theme directory: ${themeDir}`);
 
   eleventyConfig.addPlugin(pugPlugin);
 
-  const themeAssetsDir = "theme/assets";
+  const themeAssetsDir = path.join(themeDir, "assets");
   if (fs.existsSync(themeAssetsDir)) {
     const assetPassthrough = {};
     for (const entry of fs.readdirSync(themeAssetsDir, { withFileTypes: true })) {
@@ -150,9 +153,10 @@ export default async function (eleventyConfig) {
     console.debug(`    -> Making service worker registration available for front-end caching`);
 
     console.debug(`    -> Setting up front-end caching configuration `);
-    const themeCacheConfig = await loadThemeCacheConfig();
+    const themeCachePath = path.join(themeDir, "cache.yaml");
+    const themeCacheConfig = await loadThemeCacheConfig(themeCachePath);
     const precacheUrls = themeCacheConfig.precache || [];
-    console.debug(`      - Loaded theme side cache configuration from theme/cache.yaml`);
+    console.debug(`      - Loaded theme side cache configuration from ${themeCachePath}`);
 
     const cacheCollections = main["front-caching"]?.collections ?? [];
     const sitemapPageLimit = main["front-caching"]?.["sitemap-page-limit"];
@@ -231,10 +235,10 @@ export default async function (eleventyConfig) {
   
   eleventyConfig.addGlobalData("eleventyComputed", () => computeData(renderingMappings));
   
-  eleventyConfig.addGlobalData("helpers", createHelpers({ main, eleventyConfig }));
+  eleventyConfig.addGlobalData("helpers", createHelpers({ main, eleventyConfig, themeDir }));
   
   // Configure Markdown renderer
-  customMarkdownEngine(eleventyConfig, main);
+  customMarkdownEngine(eleventyConfig, main, themeDir);
   
   // Register the robots.txt manager
   manageRobotsTxt(eleventyConfig, {main,site})
@@ -247,7 +251,7 @@ export default async function (eleventyConfig) {
     dir: {
       input: "content",
       output: "_site",
-      includes: "../theme/_includes",
+      includes: `../${themeDir}/_includes`,
       data: "../data/",
     },
   };

@@ -6,13 +6,19 @@ import { pathToFileURL } from "node:url";
 import * as esbuild from "esbuild";
 import * as sass from "sass";
 import { findComponentAssets } from "../_gen/componentAssets.js";
-import { loadMainConfig } from "../_gen/loadConfig.js";
+import { loadMainConfig, resolveThemeDir } from "../_gen/loadConfig.js";
 
 const PROJECT_ROOT = process.cwd();
-const THEME_COMPONENTS_DIR = path.join(PROJECT_ROOT, "theme", "_includes", "components");
 const SHARED_COMPONENTS_DIR = path.join(PROJECT_ROOT, "components");
-const STYLES_DIR = path.join(PROJECT_ROOT, "theme", "styles");
 const OUTPUT_DIR = path.join(PROJECT_ROOT, "_site", "assets", "theme", "css");
+
+function getThemePaths(themeDir = "theme") {
+  return {
+    themeDir,
+    themeComponentsDir: path.join(PROJECT_ROOT, themeDir, "_includes", "components"),
+    stylesDir: path.join(PROJECT_ROOT, themeDir, "styles"),
+  };
+}
 
 export function normalizePipelineOutput(output, outputDir = OUTPUT_DIR) {
   if (typeof output !== "string" || !output.trim()) {
@@ -33,7 +39,7 @@ export function normalizePipelineOutput(output, outputDir = OUTPUT_DIR) {
   return path.join(outputDir, normalized);
 }
 
-export function validatePipelines(rawPipelines, { projectRoot = PROJECT_ROOT, outputDir = OUTPUT_DIR } = {}) {
+export function validatePipelines(rawPipelines, { projectRoot = PROJECT_ROOT, outputDir = OUTPUT_DIR, themeDir = "theme" } = {}) {
   if (rawPipelines === undefined || rawPipelines === null) return [];
   if (!Array.isArray(rawPipelines)) {
     throw new Error("config/main.yml styles.pipelines must be a list.");
@@ -58,7 +64,8 @@ export function validatePipelines(rawPipelines, { projectRoot = PROJECT_ROOT, ou
     }
 
     const outputPath = normalizePipelineOutput(pipeline.output, outputDir);
-    const inputPath = pipeline.input ? path.resolve(projectRoot, pipeline.input) : null;
+    const resolvedInput = pipeline.input ? pipeline.input.replaceAll("{theme}", themeDir) : null;
+    const inputPath = resolvedInput ? path.resolve(projectRoot, resolvedInput) : null;
 
     return {
       name: pipeline.name.trim(),
@@ -78,8 +85,9 @@ function interpolateCommand(command, { inputPath, outputPath }) {
   return result;
 }
 
-function buildPipelineEnv(projectRoot = PROJECT_ROOT) {
+function buildPipelineEnv(projectRoot = PROJECT_ROOT, themeDir = "theme") {
   const binDirs = [
+    path.join(projectRoot, themeDir, "node_modules", ".bin"),
     path.join(projectRoot, "theme", "node_modules", ".bin"),
     path.join(projectRoot, "node_modules", ".bin"),
   ].filter((dir) => existsSync(dir));
@@ -92,12 +100,12 @@ function buildPipelineEnv(projectRoot = PROJECT_ROOT) {
   };
 }
 
-function runPipelineCommand(name, command) {
+function runPipelineCommand(name, command, themeDir = "theme") {
   return new Promise((resolve, reject) => {
     const child = spawn(command, {
       shell: true,
       stdio: "inherit",
-      env: buildPipelineEnv(),
+      env: buildPipelineEnv(PROJECT_ROOT, themeDir),
     });
     child.on("error", (error) => {
       reject(new Error(`Style pipeline "${name}" failed to start: ${error.message}`, { cause: error }));
@@ -112,13 +120,13 @@ function runPipelineCommand(name, command) {
   });
 }
 
-async function compileSass(stylesheetPath, outputPath) {
+async function compileSass(stylesheetPath, outputPath, themeComponentsDir = path.join(PROJECT_ROOT, "theme", "_includes", "components")) {
   if (!existsSync(stylesheetPath)) {
     return false;
   }
 
   const componentStyles = await findComponentAssets(
-    THEME_COMPONENTS_DIR,
+    themeComponentsDir,
     SHARED_COMPONENTS_DIR,
     /\.(sass|scss)$/i
   );
@@ -154,14 +162,16 @@ const isDirectRun =
 if (isDirectRun) {
   const isWatch = process.argv.includes("--watch");
   const main = await loadMainConfig();
+  const themeDir = resolveThemeDir(main);
+  const { themeComponentsDir, stylesDir } = getThemePaths(themeDir);
   const styleType = main?.styles?.type ?? "scss";
-  const stylesheetPath = path.join(STYLES_DIR, `style.${styleType}`);
+  const stylesheetPath = path.join(stylesDir, `style.${styleType}`);
   const sassOutputPath = path.join(OUTPUT_DIR, "style.css");
-  const pipelines = validatePipelines(main?.styles?.pipelines);
+  const pipelines = validatePipelines(main?.styles?.pipelines, { themeDir });
 
   await mkdir(OUTPUT_DIR, { recursive: true });
 
-  const compiledSass = await compileSass(stylesheetPath, sassOutputPath);
+  const compiledSass = await compileSass(stylesheetPath, sassOutputPath, themeComponentsDir);
   if (compiledSass) {
     console.log(`Styles compiled: style.css`);
   }
@@ -170,7 +180,7 @@ if (isDirectRun) {
     for (const pipeline of pipelines) {
       await mkdir(path.dirname(pipeline.outputPath), { recursive: true });
       const cmd = interpolateCommand(pipeline.build, pipeline);
-      await runPipelineCommand(pipeline.name, cmd);
+      await runPipelineCommand(pipeline.name, cmd, themeDir);
       console.log(`Style pipeline compiled: ${pipeline.name} -> ${path.relative(PROJECT_ROOT, pipeline.outputPath)}`);
     }
   } else {
@@ -179,7 +189,7 @@ if (isDirectRun) {
     const watchers = [];
     const pipelineChildren = [];
 
-    for (const directory of [STYLES_DIR, THEME_COMPONENTS_DIR, SHARED_COMPONENTS_DIR]) {
+    for (const directory of [stylesDir, themeComponentsDir, SHARED_COMPONENTS_DIR]) {
       if (!existsSync(directory)) continue;
 
       const watcher = watch(directory, { recursive: true }, (_eventType, filename) => {
@@ -188,7 +198,7 @@ if (isDirectRun) {
         clearTimeout(compileTimer);
         compileTimer = setTimeout(() => {
           compileQueue = compileQueue
-            .then(() => compileSass(stylesheetPath, sassOutputPath))
+            .then(() => compileSass(stylesheetPath, sassOutputPath, themeComponentsDir))
             .then((didCompile) => {
               if (didCompile) console.log("Styles recompiled.");
             })
@@ -213,7 +223,7 @@ if (isDirectRun) {
         const child = spawn(cmd, {
           shell: true,
           stdio: "inherit",
-          env: buildPipelineEnv(),
+          env: buildPipelineEnv(PROJECT_ROOT, themeDir),
         });
         pipelineChildren.push(child);
         child.on("error", (error) => {
@@ -221,7 +231,7 @@ if (isDirectRun) {
         });
       } else {
         const cmd = interpolateCommand(pipeline.build, pipeline);
-        await runPipelineCommand(pipeline.name, cmd);
+        await runPipelineCommand(pipeline.name, cmd, themeDir);
       }
     }
 

@@ -1,8 +1,10 @@
+import path from "node:path";
 import yaml from "js-yaml";
 import footnote from "markdown-it-footnote";
 import { renderComponent } from "./renderComponent.js";
 
-export default async function (eleventyConfig, main) {
+export default async function (eleventyConfig, main, themeDir = "theme") {
+  const themeIncludesDir = path.resolve(process.cwd(), themeDir, "_includes");
   eleventyConfig.amendLibrary("md", (md) => {
     md.use(footnote);
 
@@ -49,6 +51,7 @@ export default async function (eleventyConfig, main) {
           eleventyConfig,
         },
         source,
+        themeIncludesDir,
       });
     };
   });

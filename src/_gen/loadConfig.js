@@ -1,3 +1,4 @@
+import path from "node:path";
 import { readFile } from "node:fs/promises";
 import yaml from "js-yaml";
 
@@ -38,6 +39,24 @@ export async function loadVirtualResources(filePath = "config/virtual.yml") {
     throw new Error(`"${filePath}" must contain a list of virtual resources.`);
   }
   return virtualResources;
+}
+
+export function resolveThemeDir(main = {}, env = process.env) {
+  const rawTheme = env.THEME_DIR ?? main?.theme ?? "theme";
+  if (typeof rawTheme !== "string" || !rawTheme.trim()) {
+    throw new Error(`Theme directory must be a non-empty relative path (got "${rawTheme}").`);
+  }
+
+  const normalized = rawTheme.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (
+    path.isAbsolute(rawTheme) ||
+    !normalized ||
+    normalized.split("/").some((part) => part === "." || part === "..")
+  ) {
+    throw new Error(`Theme directory "${rawTheme}" must be a relative path inside the site root.`);
+  }
+
+  return normalized;
 }
 
 export async function loadThemeCacheConfig(filePath = "theme/cache.yaml") {
