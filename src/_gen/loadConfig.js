@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { readFile } from "node:fs/promises";
 import yaml from "js-yaml";
 
@@ -48,27 +46,4 @@ export async function loadThemeCacheConfig(filePath = "theme/cache.yaml") {
     throw new Error(`"${filePath}" must contain a YAML mapping object.`);
   }
   return cacheConfig;
-}
-
-export function loadYamlDirectory(dirPath) {
-  const dataByFileName = {};
-
-  if (!fs.existsSync(dirPath)) {
-    return dataByFileName;
-  }
-
-  const files = fs
-    .readdirSync(dirPath, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.(ya?ml)$/i.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b));
-
-  for (const file of files) {
-    const fullPath = path.join(dirPath, file);
-    const fileKey = path.parse(file).name;
-    const rawContent = fs.readFileSync(fullPath, "utf8");
-    dataByFileName[fileKey] = yaml.load(rawContent) ?? null;
-  }
-
-  return dataByFileName;
 }

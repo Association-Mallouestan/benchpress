@@ -1,14 +1,16 @@
 # Configuration & Data
 
-Benchpress loads site configuration and data from `config/`. All `.yml` and `.yaml` files inside `config/` are loaded through Eleventy's native data cascade (`dir.data: "../config/"`) and watched automatically during `npm run dev`.
+Benchpress preloads site configuration from `config/` (watched automatically during `npm run dev`), while template data in `data/` is loaded recursively through Eleventy's native data cascade (`dir.data: "../data/"`).
 
 ```text
 config/
 ├── main.yml         # Core site settings (optional; defaults to {})
 ├── virtual.yml      # External URL items injected into collections (optional; defaults to [])
-├── navigation.yml   # Any custom YAML file is exposed by filename (e.g. `navigation`)
-├── data/            # Nested data files (e.g. `config/data/courses.yml` -> `data.courses`)
 └── mappings/        # Collection & passthrough definitions (*.yml / *.yaml)
+
+data/
+├── navigation.yml   # Exposed by filename (e.g. `navigation`)
+└── courses.yml      # Exposed recursively (e.g. `courses`, or `sub/file.yml` -> `sub.file`)
 ```
 
 ---

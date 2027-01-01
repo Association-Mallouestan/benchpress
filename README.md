@@ -1,9 +1,10 @@
 # Benchpress
 
-Benchpress is a static site builder layer on top of [11ty](https://www.11ty.dev/) designed for clean CI/CD builds and non-technical content workflows (such as exporting Google Docs to Markdown). It strictly separates a site into three directories:
+Benchpress is a static site builder layer on top of [11ty](https://www.11ty.dev/) designed for clean CI/CD builds and non-technical content workflows (such as exporting Google Docs to Markdown). It strictly separates a site into four directories:
 
 - `content/` — Markdown pages, articles, events, and media
-- `config/` — YAML configuration, collection mappings, virtual resources, and site data
+- `config/` — YAML configuration, collection mappings, and virtual resources (preloaded by Benchpress)
+- `data/` — YAML site data exposed to templates via Eleventy's native data cascade
 - `theme/` — Pug layouts, reusable components, styles, scripts, and static assets
 
 Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service worker) is written exclusively to `_site/`.
@@ -20,7 +21,7 @@ Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service work
 
 ## Documentation
 
-- [Configuration & Data](docs/configuration.md) — `config/main.yml`, `config/data/`, `config/mappings/`, `config/virtual.yml`, `robots.txt`, `404-page`, and front-end caching
+- [Configuration & Data](docs/configuration.md) — `config/main.yml`, `config/mappings/`, `config/virtual.yml`, `data/`, `robots.txt`, `404-page`, and front-end caching
 - [Components](docs/components.md) — folder structure, lookup order, Markdown & Pug usage, and the `props` / `ctx` context contract
 - [Front-end Assets](docs/assets.md) — JS bundling rules, SCSS compilation, minification, and external style pipelines (Tailwind, UnoCSS)
 
@@ -49,7 +50,7 @@ Build the image from the `benchpress/` directory:
 docker build -t benchpress .
 ```
 
-All three input directories (`content`, `config`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
+All four input directories (`content`, `config`, `data`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
 
 ```sh
 mkdir -p _site
@@ -57,6 +58,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -e SITE_URL=https://example.com \
   -v "$PWD/content:/app/content:ro" \
   -v "$PWD/config:/app/config:ro" \
+  -v "$PWD/data:/app/data:ro" \
   -v "$PWD/theme:/app/theme:ro" \
   -v "$PWD/_site:/app/_site" \
   benchpress
