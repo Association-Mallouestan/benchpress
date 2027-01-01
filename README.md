@@ -36,6 +36,8 @@ From a site directory (e.g. `benchpress-plate`):
 ./dev.sh
 ```
 
+Before the first run, or after changing Benchpress itself, build the shared image once with `../benchpress/build.sh`. Site `dev.sh` scripts reuse the existing image and do not rebuild it.
+
 The dev server runs at `http://localhost:8080` and watches Eleventy templates, `config/`, Sass/style pipelines, and JS bundles.
 
 When running directly inside the Benchpress directory:
@@ -45,13 +47,15 @@ When running directly inside the Benchpress directory:
 - `npm run styles` / `npm run styles:watch` — compiles SCSS + configured `styles.pipelines` to `_site/assets/theme/css/`
 - `npm run scripts` / `npm run scripts:watch` — bundles/minifies JS to `_site/assets/theme/js/`
 
-## Build with Docker
+## Build the Docker image
 
-Build the image from the `benchpress/` directory:
+Build or refresh the shared local image from the root of the Benchpress repository:
 
 ```sh
-docker build -t benchpress .
+./build.sh
 ```
+
+The site `dev.sh` scripts use this local image without rebuilding it. Run `../benchpress/build.sh` after changing Benchpress itself. Set `IMAGE_NAME` to build or use a different local tag.
 
 All five input directories (`content`, `config`, `data`, `components`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
 
