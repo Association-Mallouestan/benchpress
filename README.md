@@ -36,7 +36,7 @@ From a site directory (e.g. `benchpress-plate`):
 ./dev.sh
 ```
 
-Site development scripts pull the published `ghcr.io/association-mallouestan/benchpress:main` image before starting. Pushes to the Benchpress `main` branch publish updated images automatically. The package must be public for anonymous pulls, or you must authenticate to GHCR.
+Site development scripts pull the public `ghcr.io/association-mallouestan/benchpress:main` image before starting. Pushes to the Benchpress `main` branch publish updated images automatically; no GHCR login is needed to pull it.
 
 The dev server runs at `http://localhost:8080` and watches Eleventy templates, `config/`, Sass/style pipelines, and JS bundles.
 
@@ -85,7 +85,7 @@ On Fedora / SELinux systems, add `:Z` to volume mounts (e.g. `:ro,Z` and `:Z`).
 
 ## Publish the Docker image
 
-Every push to `main` automatically builds and publishes the image to GHCR with the `main`, `latest`, and `sha-<commit>` tags. You can also run **Publish Docker image** manually in GitHub Actions and enter a tag of your choice. Publishing uses the repository's `GITHUB_TOKEN` (no registry secret is needed). If other repositories need to pull the image, set the package visibility to public in the GitHub package settings.
+Every push to `main` automatically builds and publishes the public image to GHCR with the `main`, `latest`, and `sha-<commit>` tags. You can also run **Publish Docker image** manually in GitHub Actions and enter a tag of your choice. Publishing uses the repository's `GITHUB_TOKEN` (no registry secret is needed). Other repositories can pull the image anonymously.
 
 ## Roadmap
 
