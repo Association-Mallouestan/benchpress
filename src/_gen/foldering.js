@@ -62,6 +62,6 @@ export function buildFolderPages(resources, folderListing) {
             resources: page.resources.sort((left, right) =>
                 new Date(right.data.date || 0) - new Date(left.data.date || 0)
             ),
-            metadata: folderListing?.folders[page.name]
+            metadata: folderListing?.folders?.[page.name]
         }));
 }
