@@ -36,7 +36,7 @@ From a site directory (e.g. `benchpress-plate`):
 ./dev.sh
 ```
 
-Before the first run, or after changing Benchpress itself, build the shared image once with `../benchpress/build.sh`. Site `dev.sh` scripts reuse the existing image and do not rebuild it.
+Site development scripts pull the published `ghcr.io/association-mallouestan/benchpress:main` image before starting. Pushes to the Benchpress `main` branch publish updated images automatically. The package must be public for anonymous pulls, or you must authenticate to GHCR.
 
 The dev server runs at `http://localhost:8080` and watches Eleventy templates, `config/`, Sass/style pipelines, and JS bundles.
 
@@ -55,7 +55,7 @@ Build or refresh the shared local image from the root of the Benchpress reposito
 ./build.sh
 ```
 
-The site `dev.sh` scripts use this local image without rebuilding it. Run `../benchpress/build.sh` after changing Benchpress itself. Set `IMAGE_NAME` to build or use a different local tag.
+The site build and development scripts pull the published `ghcr.io/association-mallouestan/benchpress:main` image by default. Set `IMAGE_NAME` to pull a different GHCR image. This local build script remains available for testing Benchpress image changes before publishing.
 
 All five input directories (`content`, `config`, `data`, `components`, `theme`) can be mounted **read-only** because Benchpress writes all generated assets to `_site/`:
 
