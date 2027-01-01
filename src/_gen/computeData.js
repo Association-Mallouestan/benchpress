@@ -102,7 +102,12 @@ export function computePermalink(mapping, data) {
     }
 
     const isListingTemplate = mapping.some((entry) => {
-        const listingPaths = [entry.listing?.path, entry["past-listing"]?.path]
+        const listingPaths = [
+            entry.listing?.path,
+            entry["past-listing"]?.path,
+            entry["date-split"]?.["ante-listing"]?.path,
+            entry["date-split"]?.["post-listing"]?.path,
+        ]
             .filter(Boolean)
             .map((listingPath) => listingPath.replace(/^\/+|\/+$/g, ""));
         return listingPaths.some(
