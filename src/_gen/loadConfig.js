@@ -6,6 +6,22 @@ function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function validateCamelCaseKeys(value, filePath, parentPath = "") {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => validateCamelCaseKeys(item, filePath, `${parentPath}[${index}]`));
+    return;
+  }
+  if (!isPlainObject(value)) return;
+
+  for (const [key, nestedValue] of Object.entries(value)) {
+    const keyPath = parentPath ? `${parentPath}.${key}` : key;
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
+      throw new Error(`"${filePath}" setting "${keyPath}" must use camelCase.`);
+    }
+    validateCamelCaseKeys(nestedValue, filePath, keyPath);
+  }
+}
+
 export async function loadYamlFile(filePath, { required = true, defaultValue = null } = {}) {
   let rawContent;
   try {
@@ -30,14 +46,15 @@ export async function loadMainConfig(filePath = "config/main.yml") {
   if (!isPlainObject(main)) {
     throw new Error(`"${filePath}" must contain a YAML mapping object.`);
   }
-  if (Object.hasOwn(main, "date-timezone")) {
-    if (typeof main["date-timezone"] !== "string" || !main["date-timezone"].trim()) {
-      throw new Error(`"${filePath}" date-timezone must be a non-empty IANA time zone.`);
+  validateCamelCaseKeys(main, filePath);
+  if (Object.hasOwn(main, "dateTimezone")) {
+    if (typeof main.dateTimezone !== "string" || !main.dateTimezone.trim()) {
+      throw new Error(`"${filePath}" dateTimezone must be a non-empty IANA time zone.`);
     }
     try {
-      new Intl.DateTimeFormat("en-US", { timeZone: main["date-timezone"] });
+      new Intl.DateTimeFormat("en-US", { timeZone: main.dateTimezone });
     } catch (error) {
-      throw new Error(`"${filePath}" date-timezone must be a valid IANA time zone.`, { cause: error });
+      throw new Error(`"${filePath}" dateTimezone must be a valid IANA time zone.`, { cause: error });
     }
   }
   return main;
@@ -47,6 +64,11 @@ export async function loadVirtualResources(filePath = "config/virtual.yml") {
   const virtualResources = await loadYamlFile(filePath, { required: false, defaultValue: [] });
   if (!Array.isArray(virtualResources)) {
     throw new Error(`"${filePath}" must contain a list of virtual resources.`);
+  }
+  for (const [index, resource] of virtualResources.entries()) {
+    if (isPlainObject(resource) && Object.hasOwn(resource, "external-url")) {
+      throw new Error(`"${filePath}" virtual resource ${index + 1} setting "external-url" must use camelCase (externalUrl).`);
+    }
   }
   return virtualResources;
 }
@@ -74,5 +96,6 @@ export async function loadThemeCacheConfig(filePath = "theme/cache.yaml") {
   if (!isPlainObject(cacheConfig)) {
     throw new Error(`"${filePath}" must contain a YAML mapping object.`);
   }
+  validateCamelCaseKeys(cacheConfig, filePath);
   return cacheConfig;
 }

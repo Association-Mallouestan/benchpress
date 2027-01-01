@@ -31,9 +31,9 @@ export default async function (eleventyConfig) {
   const main = await loadMainConfig();
   const themeDir = resolveThemeDir(main);
   const site = {
-    url: new URL(process.env.SITE_URL || main["site-url"] || "http://localhost/").origin,
-    basePath: process.env.SITE_BASE_PATH || main["base-path"] || "/",
-    dateTimezone: main["date-timezone"] || "UTC",
+    url: new URL(process.env.SITE_URL || main.siteUrl || "http://localhost/").origin,
+    basePath: process.env.SITE_BASE_PATH || main.basePath || "/",
+    dateTimezone: main.dateTimezone || "UTC",
   };
   console.debug(`  * Loaded main config from config/main.yml`);
   console.debug(`  * Using theme directory: ${themeDir}`);
@@ -64,8 +64,8 @@ export default async function (eleventyConfig) {
 
   // Add dynamic mapping and layout data
   const mapping = await loadMapping();
-  const passthroughMappings = mapping.filter((entry) => entry["passthrough-copy"] === true);
-  const renderingMappings = mapping.filter((entry) => entry["passthrough-copy"] !== true);
+  const passthroughMappings = mapping.filter((entry) => entry.passthroughCopy === true);
+  const renderingMappings = mapping.filter((entry) => entry.passthroughCopy !== true);
   console.debug(`  * Loaded ${renderingMappings.length} rendering mappings and ${passthroughMappings.length} passthrough mappings from config/mappings/`);
 
   const virtualResources = await loadVirtualResources();
@@ -82,8 +82,8 @@ export default async function (eleventyConfig) {
       ) {
         throw new Error(`${label} must specify a collection defined in config/mappings/.`);
       }
-      if (!isHttpUrl(resource["external-url"])) {
-        throw new Error(`${label} must specify an absolute HTTP(S) external-url.`);
+      if (!isHttpUrl(resource.externalUrl)) {
+        throw new Error(`${label} must specify an absolute HTTP(S) externalUrl.`);
       }
 
       const resourceMapping = renderingMappings.find(
@@ -92,9 +92,9 @@ export default async function (eleventyConfig) {
       eleventyConfig.addTemplate(
         `${resourceMapping.source}/virtual-external-resource-${index}.md`,
         "",
-        resource
+        { ...resource, "external-url": resource.externalUrl }
       );
-      console.debug(`    -> Added virtual resource ${index + 1} for collection ${resource.collection} with external URL ${resource["external-url"]}`);
+      console.debug(`    -> Added virtual resource ${index + 1} for collection ${resource.collection} with external URL ${resource.externalUrl}`);
     }
   }
   
@@ -124,23 +124,23 @@ export default async function (eleventyConfig) {
 
 
   const sitemapTagListings = renderingMappings
-    .filter((entry) => entry.collection && entry["tag-listing"])
+    .filter((entry) => entry.collection && entry.tagListing)
     .map((entry) => ({
       collection: `${entry.collection}Tags`,
-      path: entry["tag-listing"].path.replace(/^\/+|\/+$/g, ""),
+      path: entry.tagListing.path.replace(/^\/+|\/+$/g, ""),
     }));
   const sitemapFolderListings = renderingMappings
-    .filter((entry) => entry.collection && entry["folder-listing"])
+    .filter((entry) => entry.collection && entry.folderListing)
     .map((entry) => ({
       collection: `${entry.collection}Folders`,
-      path: entry["folder-listing"].path.replace(/^\/+|\/+$/g, ""),
+      path: entry.folderListing.path.replace(/^\/+|\/+$/g, ""),
     }));
   eleventyConfig.addGlobalData("sitemapListings", sitemapListings);
   eleventyConfig.addGlobalData("sitemapTagListings", sitemapTagListings);
   eleventyConfig.addGlobalData("sitemapFolderListings", sitemapFolderListings);
   eleventyConfig.addTemplate("sitemap.11ty.js", Sitemap);
 
-  if (main["front-caching"]) {
+  if (main.frontCaching) {
     console.debug(`  * Front-end caching is enabled, setting up service worker and cache configuration`);
     eleventyConfig.addPassthroughCopy({
       "src/front/register-service-worker.js": "assets/front/register-service-worker.js",
@@ -153,10 +153,10 @@ export default async function (eleventyConfig) {
     const precacheUrls = themeCacheConfig.precache || [];
     console.debug(`      - Loaded theme side cache configuration from ${themeCachePath}`);
 
-    const cacheCollections = main["front-caching"]?.collections ?? [];
-    const sitemapPageLimit = main["front-caching"]?.["sitemap-page-limit"];
-    const expiry = main["front-caching"]?.expiry;
-    const cachePrefix = main["front-caching"]?.["cache-prefix"] ?? "static-site-";
+    const cacheCollections = main.frontCaching?.collections ?? [];
+    const sitemapPageLimit = main.frontCaching?.sitemapPageLimit;
+    const expiry = main.frontCaching?.expiry;
+    const cachePrefix = main.frontCaching?.cachePrefix ?? "static-site-";
     if (
       typeof cachePrefix !== "string" ||
       cachePrefix.trim().length === 0 ||
@@ -171,12 +171,12 @@ export default async function (eleventyConfig) {
       ) ||
       !Number.isSafeInteger(sitemapPageLimit) ||
       sitemapPageLimit < 0 ||
-      !Number.isSafeInteger(expiry?.["default-seconds"]) ||
-      expiry["default-seconds"] <= 0 ||
-      !Number.isSafeInteger(expiry?.["images-seconds"]) ||
-      expiry["images-seconds"] <= 0
+      !Number.isSafeInteger(expiry?.defaultSeconds) ||
+      expiry.defaultSeconds <= 0 ||
+      !Number.isSafeInteger(expiry?.imagesSeconds) ||
+      expiry.imagesSeconds <= 0
     ) {
-      throw new Error("theme/cache.yaml must define root-relative precache URLs, valid collection names, a non-negative sitemap-page-limit, and positive expiry durations in seconds.");
+      throw new Error("theme/cache.yaml must define root-relative precache URLs, valid collection names, a non-negative sitemapPageLimit, and positive expiry durations in seconds.");
     }
     console.debug(`      - Checked the main cache configuration from main.yaml`);
 
@@ -195,8 +195,8 @@ export default async function (eleventyConfig) {
       precacheUrls,
       collections: [...new Set(cacheCollections)],
       sitemapPageLimit,
-      defaultMaxAge: expiry["default-seconds"] * 1000,
-      imageMaxAge: expiry["images-seconds"] * 1000,
+      defaultMaxAge: expiry.defaultSeconds * 1000,
+      imageMaxAge: expiry.imagesSeconds * 1000,
     };
     const configuredWorkerSource = workerSource.replace(
       configPlaceholder,

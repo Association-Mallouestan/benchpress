@@ -19,7 +19,7 @@ export default function computeData(mapping) {
 
         tagLinks: (data) => {
             const map = getMapping(data);
-            const tagListing = map?.["tag-listing"];
+            const tagListing = map?.tagListing;
             if (!tagListing) return [];
 
             const tags = getTagNames(data.tags, map.collection);
@@ -34,14 +34,14 @@ export default function computeData(mapping) {
             const tagData = getTagData(
                 data.tags,
                 map?.collection,
-                map?.["tag-listing"]?.tags
+                map?.tagListing?.tags
             );
             return tagData;
         },
 
         folderData: (data) => {
             const map = getMapping(data);
-            if (!map?.collection || !map["folder-listing"]) return [];
+            if (!map?.collection || !map.folderListing) return [];
 
             const inputPath = data.page.inputPath.replace(/\\/g, "/");
             const folders = data.collections?.[`${map.collection}Folders`] ?? [];
@@ -61,7 +61,7 @@ export default function computeData(mapping) {
                     currentIndex,
                     previous: folder.resources[currentIndex - 1] ?? null,
                     next: folder.resources[currentIndex + 1] ?? null,
-                    metadata: map["folder-listing"].folders ?? null
+                    metadata: map.folderListing.folders ?? null
                 }];
             });
         },
@@ -86,30 +86,30 @@ export function computePermalink(mapping, data) {
     const inputPath = data.page.inputPath.replace(/\\/g, "/");
 
     const tagListing = mapping.find((entry) => {
-        const listingPath = entry["tag-listing"]?.path?.replace(/^\/+|\/+$/g, "");
+        const listingPath = entry.tagListing?.path?.replace(/^\/+|\/+$/g, "");
         return listingPath && inputPath === `./content/${listingPath}/index.11ty.js`;
     });
     if (tagListing && typeof data.tagPage?.slug === "string") {
-        return tagUrl(data.tagPage.name, tagListing["tag-listing"].path);
+        return tagUrl(data.tagPage.name, tagListing.tagListing.path);
     }
 
     const folderListing = mapping.find((entry) => {
-        const listingPath = entry["folder-listing"]?.path?.replace(/^\/+|\/+$/g, "");
+        const listingPath = entry.folderListing?.path?.replace(/^\/+|\/+$/g, "");
         return listingPath && inputPath === `./content/${listingPath}/index.11ty.js`;
     });
     if (folderListing && typeof data.folderPage?.slug === "string") {
-        return folderUrl(data.folderPage.name, folderListing["folder-listing"].path);
+        return folderUrl(data.folderPage.name, folderListing.folderListing.path);
     }
 
     const isListingTemplate = mapping.some((entry) => {
         const listingPaths = [
             entry.listing?.path,
-            entry["past-listing"]?.path,
-            ...Object.values(entry["collection-views"] ?? {}).map(
+            entry.pastListing?.path,
+            ...Object.values(entry.collectionViews ?? {}).map(
                 (view) => view.listing?.path
             ),
-            entry["date-split"]?.["ante-listing"]?.path,
-            entry["date-split"]?.["post-listing"]?.path,
+            entry.dateSplit?.anteListing?.path,
+            entry.dateSplit?.postListing?.path,
         ]
             .filter(Boolean)
             .map((listingPath) => listingPath.replace(/^\/+|\/+$/g, ""));
@@ -125,7 +125,7 @@ export function computePermalink(mapping, data) {
 
     const isIndexFile = /(?:^|\/)index\.[^/]+$/i.test(inputPath);
     const isPage = !map.collection;
-    const slug = isIndexFile && (isPage || map["index-as-root"]) ? "" : data.page.fileSlug;
+    const slug = isIndexFile && (isPage || map.indexAsRoot) ? "" : data.page.fileSlug;
     let permalink = map.permalink.replace(":slug", slug);
 
     if (!permalink.endsWith("/") && !/\.[^/]+$/.test(permalink)) {

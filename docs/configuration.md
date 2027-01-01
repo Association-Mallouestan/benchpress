@@ -2,6 +2,10 @@
 
 Benchpress preloads site configuration from `config/` (watched automatically during `npm run dev`), while template data in `data/` is loaded recursively through Eleventy's native data cascade (`dir.data: "../data/"`).
 
+Benchpress configuration option names use camelCase exclusively; old kebab-case option names are rejected with an error. This applies to `config/main.yml`, mapping options, virtual-resource options, cache settings, and component options. User-defined content fields and URL/path values are data, not Benchpress option names.
+
+For example, rename `site-url` to `siteUrl`, `base-path` to `basePath`, `date-timezone` to `dateTimezone`, `404-page` to `pageNotFound`, `front-caching` to `frontCaching`, `collection-views` to `collectionViews`, `date-split` to `dateSplit`, `tag-listing` to `tagListing`, `folder-listing` to `folderListing`, `passthrough-copy` to `passthroughCopy`, and `index-as-root` to `indexAsRoot`. Nested options follow the same convention (`anteListing`, `postListing`, `cachePrefix`, `sitemapPageLimit`, `defaultSeconds`, and `imagesSeconds`).
+
 ```text
 config/
 ├── main.yml         # Core site settings (optional; defaults to {})
@@ -20,12 +24,12 @@ data/
 Controls global site settings, styles, 404 handling, `robots.txt`, and front-end caching.
 
 ```yaml
-site-url: "https://example.com/"
-base-path: "/"
-date-timezone: Europe/Paris  # Used for date-based collection view comparisons; defaults to UTC
+siteUrl: "https://example.com/"
+basePath: "/"
+dateTimezone: Europe/Paris  # Used for date-based collection view comparisons; defaults to UTC
 theme: themes/modern  # Optional relative path (defaults to "theme"; override with THEME_DIR env var)
 
-404-page:
+pageNotFound:
   layout: bare        # Renders with layouts/bare
   path: /404.md       # Relative to content/
 
@@ -45,22 +49,22 @@ robots:
   disallow: []
   sitemap: "https://example.com/sitemap.xml"
 
-front-caching:
-  cache-prefix: my-site-
+frontCaching:
+  cachePrefix: my-site-
   collections:
     - pages
-  sitemap-page-limit: 100
+  sitemapPageLimit: 100
   expiry:
-    default-seconds: 3600
-    images-seconds: 432000
+    defaultSeconds: 3600
+    imagesSeconds: 432000
 ```
 
-- **`404-page`**: reads `content/<path>` (ignoring the original so no duplicate is built) and emits `404.html`. If the file doesn't exist, a fallback Markdown message is used.
+- **`pageNotFound`**: reads `content/<path>` (ignoring the original so no duplicate is built) and emits `404.html`. If the file doesn't exist, a fallback Markdown message is used.
 - **`robots`**:
   - String path → copies that file to `/robots.txt`
   - Object → generates `/robots.txt` from the rules
   - Boolean `true` → auto-generates defaults from `site`, `noindex` pages, and `sitemap.xml`
-- **`front-caching`**: enables service worker registration (`/assets/front/register-service-worker.js`) and emits `/sw.js` using `theme/cache.yaml`'s `precache` list.
+- **`frontCaching`**: enables service worker registration (`/assets/front/register-service-worker.js`) and emits `/sw.js` using `theme/cache.yaml`'s `precache` list.
 
 ---
 
@@ -77,7 +81,7 @@ permalink: /r/:slug
 layout: article          # Resolves to layouts/article.pug
 sortBy: date
 sortOrder: desc          # "asc" (default) or "desc"
-index-as-root: false
+indexAsRoot: false
 
 listing:
   path: ressources
@@ -85,7 +89,7 @@ listing:
   pagination:
     size: 12
 
-tag-listing:
+tagListing:
   path: t
   layout: tag-list
   tags:
@@ -94,7 +98,7 @@ tag-listing:
       description: Guides and notes.
       hue: 120           # Optional number from 0 to 360
 
-folder-listing:
+folderListing:
   path: f
   layout: folder-list
   folders:
@@ -104,21 +108,21 @@ folder-listing:
 
 ### Collection views
 
-Use `collection-views` to define named, filtered subsets of a collection. Views can overlap, support field operators, and optionally generate their own listings. The `today` value uses `date-timezone` from `config/main.yml` (UTC by default).
+Use `collectionViews` to define named, filtered subsets of a collection. Views can overlap, support field operators, and optionally generate their own listings. The `today` value uses `dateTimezone` from `config/main.yml` (UTC by default).
 
 See [Collection Views](../collection-views/) for the full guide, operators, examples, and compatibility details.
 
-Existing mappings can continue using `date-split`; it creates the legacy `<collection>Ante` and `<collection>Post` views:
+`dateSplit` creates the `<collection>Ante` and `<collection>Post` views:
 
 ```yaml
-date-split:
+dateSplit:
   key: startDate
-  ante-listing:
+  anteListing:
     path: events/past
     layout: event-list
     pagination:
       size: 12
-  post-listing:
+  postListing:
     path: events/upcoming
     layout: event-list
     pagination:
@@ -129,12 +133,12 @@ date-split:
 
 ```yaml
 source: images
-passthrough-copy: true
+passthroughCopy: true
 output: true
 destination: assets/images
 ```
 
-Passthrough mappings cannot be combined with rendering fields (`permalink`, `layout`, `collection`, `listing`, `date-split`, `collection-views`, `tag-listing`, `folder-listing`, `sortBy`, `sortOrder`, `index-as-root`).
+Passthrough mappings cannot be combined with rendering fields (`permalink`, `layout`, `collection`, `listing`, `dateSplit`, `collectionViews`, `tagListing`, `folderListing`, `sortBy`, `sortOrder`, `indexAsRoot`).
 
 ---
 
@@ -146,12 +150,12 @@ Lists external resources that should appear inside a configured collection witho
 - title: External guide
   collection: articles
   date: 2026-06-01
-  external-url: https://example.org/guide
+  externalUrl: https://example.org/guide
   tags:
     - technique
 ```
 
-Each entry must reference a valid `collection` from `config/mappings/` and provide an absolute HTTP(S) `external-url`.
+Each entry must reference a valid `collection` from `config/mappings/` and provide an absolute HTTP(S) `externalUrl`.
 
 ---
 

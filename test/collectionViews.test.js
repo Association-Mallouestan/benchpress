@@ -46,12 +46,12 @@ test("collection view predicates support membership, existence, and numeric rang
     });
     const isNotArchived = createCollectionViewFilter({
         field: "archived",
-        operator: "not-in",
+        operator: "notIn",
         value: [true],
     });
     const isUndated = createCollectionViewFilter({
         field: "date",
-        operator: "not-exists",
+        operator: "notExists",
     });
 
     assert.equal(containsTag({ tags: ["community", "workshop"] }), true);
@@ -69,13 +69,13 @@ test("collection view predicates support membership, existence, and numeric rang
     assert.equal(isUndated({ date: "2027-01-01" }), false);
 });
 
-test("legacy date-split definitions retain their collection names and listings", () => {
+test("dateSplit definitions retain their collection names and listings", () => {
     const views = getCollectionViews({
         collection: "events",
-        "date-split": {
+        dateSplit: {
             key: "startDate",
-            "ante-listing": { path: "events/past" },
-            "post-listing": { path: "events/upcoming" },
+            anteListing: { path: "events/past" },
+            postListing: { path: "events/upcoming" },
         },
     });
 
@@ -88,14 +88,14 @@ test("legacy date-split definitions retain their collection names and listings",
     );
 });
 
-test("view names create stable PascalCase collection suffixes", () => {
-    assert.equal(collectionViewCollectionName("events", "new-arrivals"), "eventsNewArrivals");
+test("camelCase view names create stable PascalCase collection suffixes", () => {
+    assert.equal(collectionViewCollectionName("events", "newArrivals"), "eventsNewArrivals");
 });
 
 test("named views include their predicates and optional listings", () => {
     const [view] = getCollectionViews({
         collection: "events",
-        "collection-views": {
+        collectionViews: {
             upcoming: {
                 where: { field: "startDate", operator: "gte", value: "today" },
                 sortBy: "startDate",

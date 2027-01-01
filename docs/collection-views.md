@@ -4,7 +4,7 @@ Collection views let a mapping expose filtered subsets of a collection without d
 
 ## Define views in a collection mapping
 
-Add a `collection-views` mapping keyed by lowercase kebab-case names. Each view requires a single `where` condition. `sortBy` and `sortOrder` can override the mapping's collection sort.
+Add a `collectionViews` mapping keyed by lower camelCase names. Each view requires a single `where` condition. `sortBy` and `sortOrder` can override the mapping's collection sort.
 
 ```yaml
 collection: events
@@ -12,7 +12,7 @@ source: events
 permalink: /events/:slug
 layout: event
 
-collection-views:
+collectionViews:
   upcoming:
     where:
       field: startDate
@@ -63,16 +63,16 @@ Every `where` condition has a `field` and an `operator`. Most operators also req
 | Operator | Meaning |
 | --- | --- |
 | `eq` / `ne` | Field equals / does not equal the value |
-| `in` / `not-in` | Field is / is not one of the listed values; array fields match if any element matches |
+| `in` / `notIn` | Field is / is not one of the listed values; array fields match if any element matches |
 | `contains` | Array field contains the value, or string field contains the substring |
-| `exists` / `not-exists` | Field has a non-null value / is missing or null; no `value` is used |
+| `exists` / `notExists` | Field has a non-null value / is missing or null; no `value` is used |
 | `lt`, `lte`, `gt`, `gte` | Number or date comparison: less than, less than or equal, greater than, or greater than or equal |
 
 For example, `in` can select items from a set of categories:
 
 ```yaml
-collection-views:
-  practical-guides:
+collectionViews:
+  practicalGuides:
     where:
       field: category
       operator: in
@@ -81,7 +81,7 @@ collection-views:
         - woodworking
 ```
 
-Missing fields do not match value comparisons. Use `not-exists` when a view should specifically select items that lack a field.
+Missing fields do not match value comparisons. Use `notExists` when a view should specifically select items that lack a field.
 
 ## Date views and “today”
 
@@ -94,10 +94,10 @@ where:
   value: today
 ```
 
-Benchpress interprets `today` using `date-timezone` in `config/main.yml`; it defaults to `UTC` and must be a valid IANA time zone, such as `Europe/Paris`. Date comparisons use calendar days, so a date-only item scheduled for today stays in the upcoming view for the full day. Items with missing or invalid dates do not match a date range.
+Benchpress interprets `today` using `dateTimezone` in `config/main.yml`; it defaults to `UTC` and must be a valid IANA time zone, such as `Europe/Paris`. Date comparisons use calendar days, so a date-only item scheduled for today stays in the upcoming view for the full day. Items with missing or invalid dates do not match a date range.
 
-## Existing `date-split` mappings
+## `dateSplit` mappings
 
-`date-split` remains supported for compatibility. It creates the legacy `<collection>Ante` and `<collection>Post` views for before-today and today-or-later items, respectively. New mappings should use named `collection-views` for clearer collection names and for filters other than dates.
+`dateSplit` creates `<collection>Ante` and `<collection>Post` views for before-today and today-or-later items, respectively. New mappings should use named `collectionViews` for clearer collection names and for filters other than dates.
 
-See [Configuration & Data](../configuration/) for the full collection mapping reference and the legacy `date-split` syntax.
+See [Configuration & Data](../configuration/) for the full collection mapping reference and the `dateSplit` syntax.

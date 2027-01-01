@@ -112,12 +112,12 @@ export function resolveComponentFile(
 
 export function resolveFromData(dataPath, sources = []) {
   if (typeof dataPath !== "string" || !dataPath.trim()) {
-    throw new Error(`"from-data" must be a non-empty dot-separated data path (e.g. "courses" or "site.hero").`);
+    throw new Error(`"fromData" must be a non-empty dot-separated data path (e.g. "courses" or "site.hero").`);
   }
 
   const segments = dataPath.trim().split(".");
   if (segments.some((segment) => !segment || FORBIDDEN_KEYS.has(segment))) {
-    throw new Error(`Invalid "from-data" path "${dataPath}".`);
+    throw new Error(`Invalid "fromData" path "${dataPath}".`);
   }
 
   for (const source of sources) {
@@ -176,7 +176,10 @@ export function renderComponent(name, props = {}, options = {}) {
   }
 
   const safeProps = isPlainObject(props) ? props : {};
-  const { "from-data": fromDataPath, ...explicitProps } = safeProps;
+  if (Object.hasOwn(safeProps, "from-data")) {
+    throw new Error(`[component] "from-data" is no longer supported; use "fromData"${location}.`);
+  }
+  const { fromData: fromDataPath, ...explicitProps } = safeProps;
   const sharedGlobals = pickSharedGlobals(globals, ctx);
 
   let fromDataProps = {};
@@ -190,7 +193,7 @@ export function renderComponent(name, props = {}, options = {}) {
 
     if (!lookup.found) {
       throw new Error(
-        `[component] "from-data" path "${fromDataPath}" was not found in global data${location}.`
+        `[component] "fromData" path "${fromDataPath}" was not found in global data${location}.`
       );
     }
 
@@ -200,7 +203,7 @@ export function renderComponent(name, props = {}, options = {}) {
       fromDataProps = lookup.value;
     } else {
       throw new Error(
-        `[component] "from-data" path "${fromDataPath}" must resolve to an object or array${location}.`
+        `[component] "fromData" path "${fromDataPath}" must resolve to an object or array${location}.`
       );
     }
   }

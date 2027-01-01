@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export default async function manage404(eleventyConfig, main = {}) {
-  const config404 = main["404-page"] ?? {};
+  const config404 = main.pageNotFound ?? {};
   const relativePath = (config404.path || "404.md")
     .replace(/\\/g, "/")
     .replace(/^\.?\//, "");

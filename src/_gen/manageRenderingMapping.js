@@ -22,11 +22,11 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
         const collectionViews = getCollectionViews(map);
 
         // Handle tag listings if specified in the mapping
-        if (map["tag-listing"]) {
-            if(!map["tag-listing"].path || !map["tag-listing"].layout){
+        if (map.tagListing) {
+            if(!map.tagListing.path || !map.tagListing.layout){
                 throw new Error(`Tag listing for "${map.collection}" requires a "path" property and "layout" property`);
             }
-            const tagListing = map["tag-listing"];
+            const tagListing = map.tagListing;
             const tagCollection = `${map.collection}Tags`;
             console.debug("    -> Setting up tags for this collection");
             
@@ -51,11 +51,11 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
         }
 
         // Handle folder listings if specified in the mapping
-        if (map["folder-listing"]) {
-            if(!map["folder-listing"].path || !map["folder-listing"].layout){
+        if (map.folderListing) {
+            if(!map.folderListing.path || !map.folderListing.layout){
                 throw new Error(`Folder listing for "${map.collection}" requires a "path" property and "layout" property`);
             }
-            const folderListing = map["folder-listing"];
+            const folderListing = map.folderListing;
             const folderCollection = `${map.collection}Folders`;
             console.debug("  Setting up folders for this collection");
 

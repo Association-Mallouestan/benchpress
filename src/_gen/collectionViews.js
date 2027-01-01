@@ -73,15 +73,11 @@ function containsValue(fieldValue, value, today, timeZone) {
 }
 
 export function collectionViewCollectionName(collection, viewName) {
-    const suffix = viewName
-        .split("-")
-        .map((part) => `${part[0].toUpperCase()}${part.slice(1)}`)
-        .join("");
-    return `${collection}${suffix}`;
+    return `${collection}${viewName[0].toUpperCase()}${viewName.slice(1)}`;
 }
 
 export function getCollectionViews(mapping) {
-    const views = Object.entries(mapping["collection-views"] ?? {}).map(([name, view]) => ({
+    const views = Object.entries(mapping.collectionViews ?? {}).map(([name, view]) => ({
         name,
         collectionName: collectionViewCollectionName(mapping.collection, name),
         where: view.where,
@@ -90,12 +86,12 @@ export function getCollectionViews(mapping) {
         listing: view.listing,
     }));
 
-    const dateSplit = mapping["date-split"];
+    const dateSplit = mapping.dateSplit;
     if (!dateSplit) return views;
 
     for (const [name, operator, sortOrder, listingKey] of [
-        ["ante", "lt", "desc", "ante-listing"],
-        ["post", "gte", "asc", "post-listing"],
+        ["ante", "lt", "desc", "anteListing"],
+        ["post", "gte", "asc", "postListing"],
     ]) {
         const listing = dateSplit[listingKey];
         if (!listing) continue;
@@ -125,7 +121,7 @@ export function createCollectionViewFilter(
 
     return (data) => {
         const value = data?.[where.field];
-        if (where.operator === "not-exists") return isMissing(value);
+        if (where.operator === "notExists") return isMissing(value);
         if (isMissing(value)) return false;
 
         switch (where.operator) {
@@ -134,7 +130,7 @@ export function createCollectionViewFilter(
             case "ne":
                 return !valuesEqual(value, where.value, today, timeZone);
             case "in":
-            case "not-in": {
+            case "notIn": {
                 const candidates = Array.isArray(value) ? value : [value];
                 const matches = candidates.some((candidate) =>
                     where.value.some((expected) =>

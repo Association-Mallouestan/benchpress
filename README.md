@@ -16,14 +16,14 @@ Compiled output (HTML, CSS, JS, sitemap, `robots.txt`, and optional service work
 
 - **Unified components** usable from both Markdown (` ```component ` YAML blocks) and Pug layouts (`helpers.component`), with shared globals and isolated page context
 - **Front-end asset bundling** powered by `esbuild` and `sass`, with filename-based JS splitting (`main.js`, named bundles, and standalone `*.chunk.js`) and pluggable external style pipelines (Tailwind v4, UnoCSS, PostCSS, etc.)
-- **Config-driven collections** with automatic listings, filtered `collection-views` (including legacy `date-split`), sorting, tag listings, folder listings, passthrough copy, and external virtual resources
+- **Config-driven collections** with automatic listings, filtered `collectionViews`, `dateSplit`, sorting, tag listings, folder listings, passthrough copy, and external virtual resources
 - **Centralized YAML data loading** with live watching via Eleventy's native data cascade
 - **Built-in site essentials**: `sitemap.xml`, configurable `robots.txt`, `404.html`, draft filtering, and optional service worker caching
 
 ## Documentation
 
 - **[Read the Benchpress documentation online](https://association-mallouestan.github.io/benchpress-docs/)**
-- [Configuration & Data](docs/configuration.md) — `config/main.yml`, `config/mappings/`, `config/virtual.yml`, `data/`, `robots.txt`, `404-page`, and front-end caching
+- [Configuration & Data](docs/configuration.md) — `config/main.yml`, `config/mappings/`, `config/virtual.yml`, `data/`, `robots.txt`, `pageNotFound`, and front-end caching
 - [Collection Views](docs/collection-views.md) — define named filtered collections, listing pages, and date-aware views
 - [Components](docs/components.md) — folder structure, lookup order, Markdown & Pug usage, and the `props` / `ctx` context contract
 - [Front-end Assets](docs/assets.md) — JS bundling rules, SCSS compilation, minification, and external style pipelines (Tailwind, UnoCSS)
@@ -76,8 +76,8 @@ On Fedora / SELinux systems, add `:Z` to volume mounts (e.g. `:ro,Z` and `:Z`).
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `SITE_URL` | `main["site-url"]` or `http://localhost/` | Site origin used for canonical URLs and sitemap |
-| `SITE_BASE_PATH` | `main["base-path"]` or `/` | Base path prefix used by `helpers.withBase` |
+| `SITE_URL` | `main.siteUrl` or `http://localhost/` | Site origin used for canonical URLs and sitemap |
+| `SITE_BASE_PATH` | `main.basePath` or `/` | Base path prefix used by `helpers.withBase` |
 
 ## Publish the Docker image
 

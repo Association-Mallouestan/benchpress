@@ -4,15 +4,14 @@ import { collectionViewCollectionName } from "./collectionViews.js";
 
 let mappingPromise;
 
-const collectionViewNamePattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const collectionViewOperators = new Set([
     "eq",
     "ne",
     "in",
-    "not-in",
+    "notIn",
     "contains",
     "exists",
-    "not-exists",
+    "notExists",
     "lt",
     "lte",
     "gt",
@@ -26,6 +25,14 @@ function isScalarValue(value) {
         typeof value === "boolean" ||
         (value instanceof Date && Number.isFinite(value.getTime()))
     );
+}
+
+function validateCamelCaseKeys(value, label) {
+    for (const key of Object.keys(value)) {
+        if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
+            throw new Error(`${label} setting "${key}" must use camelCase.`);
+        }
+    }
 }
 
 function validateViewListing(listing, label) {
@@ -44,15 +51,18 @@ function validateViewListing(listing, label) {
     ) {
         throw new Error(`${label} must define path, layout, and a positive pagination size.`);
     }
+    validateCamelCaseKeys(listing, label);
+    validateCamelCaseKeys(listing.pagination, `${label} pagination`);
 }
 
 function validateCollectionView(name, view, entry, label) {
-    if (!collectionViewNamePattern.test(name)) {
-        throw new Error(`${label} collection-views names must be lowercase kebab-case.`);
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(name)) {
+        throw new Error(`${label} collectionViews names must be lower camelCase.`);
     }
     if (!view || typeof view !== "object" || Array.isArray(view)) {
         throw new Error(`${label} collection view "${name}" must be an object.`);
     }
+    validateCamelCaseKeys(view, `${label} collection view "${name}"`);
 
     const where = view.where;
     if (
@@ -66,12 +76,13 @@ function validateCollectionView(name, view, entry, label) {
     ) {
         throw new Error(`${label} collection view "${name}" must define a field and supported operator.`);
     }
+    validateCamelCaseKeys(where, `${label} collection view "${name}" where`);
 
-    if (["exists", "not-exists"].includes(where.operator)) {
+    if (["exists", "notExists"].includes(where.operator)) {
         if (Object.hasOwn(where, "value")) {
             throw new Error(`${label} collection view "${name}" operator "${where.operator}" does not take a value.`);
         }
-    } else if (["in", "not-in"].includes(where.operator)) {
+    } else if (["in", "notIn"].includes(where.operator)) {
         if (
             !Array.isArray(where.value) ||
             where.value.length === 0 ||
@@ -98,22 +109,24 @@ function validateCollectionView(name, view, entry, label) {
     }
 }
 
-function validateMappingEntry(entry, filePath) {
+export function validateMappingEntry(entry, filePath) {
     const label = `mapping file "${filePath}"`;
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
         throw new Error(`${label} must contain a mapping object.`);
     }
 
-    const renderFields = ["permalink", "layout", "collection", "date-prefixed", "listing", "past-listing", "date-split", "collection-views", "tag-listing", "folder-listing", "sortBy", "sortOrder", "index-as-root"];
+    validateCamelCaseKeys(entry, label);
+
+    const renderFields = ["permalink", "layout", "collection", "datePrefixed", "listing", "pastListing", "dateSplit", "collectionViews", "tagListing", "folderListing", "sortBy", "sortOrder", "indexAsRoot"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
     }
-    if (Object.hasOwn(entry, "passthrough-copy") && typeof entry["passthrough-copy"] !== "boolean") {
-        throw new Error(`${label} passthrough-copy must be a boolean.`);
+    if (Object.hasOwn(entry, "passthroughCopy") && typeof entry.passthroughCopy !== "boolean") {
+        throw new Error(`${label} passthroughCopy must be a boolean.`);
     }
-    if (Object.hasOwn(entry, "index-as-root") && typeof entry["index-as-root"] !== "boolean") {
-        throw new Error(`${label} index-as-root must be a boolean.`);
+    if (Object.hasOwn(entry, "indexAsRoot") && typeof entry.indexAsRoot !== "boolean") {
+        throw new Error(`${label} indexAsRoot must be a boolean.`);
     }
     if (Object.hasOwn(entry, "sortBy") && (typeof entry.sortBy !== "string" || !entry.sortBy.trim())) {
         throw new Error(`${label} sortBy must be a non-empty field name.`);
@@ -124,8 +137,16 @@ function validateMappingEntry(entry, filePath) {
     ) {
         throw new Error(`${label} sortOrder must be "asc" or "desc" and requires sortBy.`);
     }
+    for (const listingKey of ["listing", "pastListing"]) {
+        const listing = entry[listingKey];
+        if (!listing || typeof listing !== "object" || Array.isArray(listing)) continue;
+        validateCamelCaseKeys(listing, `${label} ${listingKey}`);
+        if (listing.pagination && typeof listing.pagination === "object" && !Array.isArray(listing.pagination)) {
+            validateCamelCaseKeys(listing.pagination, `${label} ${listingKey} pagination`);
+        }
+    }
 
-    if (entry["passthrough-copy"] === true) {
+    if (entry.passthroughCopy === true) {
         if (typeof entry.output !== "boolean") {
             throw new Error(`${label} must set output to true or false for passthrough copying.`);
         }
@@ -150,13 +171,13 @@ function validateMappingEntry(entry, filePath) {
             throw new Error(`${label} cannot combine passthrough copying with the rendering field "${conflictingField}".`);
         }
     } else if (Object.hasOwn(entry, "destination")) {
-        throw new Error(`${label} destination is only valid when passthrough-copy is true.`);
+        throw new Error(`${label} destination is only valid when passthroughCopy is true.`);
     }
 
-    if (Object.hasOwn(entry, "tag-listing")) {
-        const tagListing = entry["tag-listing"];
+    if (Object.hasOwn(entry, "tagListing")) {
+        const tagListing = entry.tagListing;
         if (!entry.collection) {
-            throw new Error(`${label} tag-listing requires a collection.`);
+            throw new Error(`${label} tagListing requires a collection.`);
         }
         if (
             !tagListing ||
@@ -167,22 +188,24 @@ function validateMappingEntry(entry, filePath) {
             typeof tagListing.layout !== "string" ||
             !tagListing.layout.trim()
         ) {
-            throw new Error(`${label} tag-listing must define non-empty path and layout values.`);
+            throw new Error(`${label} tagListing must define non-empty path and layout values.`);
         }
+        validateCamelCaseKeys(tagListing, `${label} tagListing`);
 
         if (Object.hasOwn(tagListing, "tags")) {
             const tags = tagListing.tags;
             if (!tags || typeof tags !== "object" || Array.isArray(tags)) {
-                throw new Error(`${label} tag-listing tags must be an object keyed by tag name.`);
+                throw new Error(`${label} tagListing tags must be an object keyed by tag name.`);
             }
 
             for (const [name, metadata] of Object.entries(tags)) {
                 if (!name.trim()) {
-                    throw new Error(`${label} tag-listing tag names must be non-empty.`);
+                    throw new Error(`${label} tagListing tag names must be non-empty.`);
                 }
                 if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
                     throw new Error(`${label} metadata for tag "${name}" must be an object.`);
                 }
+                validateCamelCaseKeys(metadata, `${label} metadata for tag "${name}"`);
                 if (Object.hasOwn(metadata, "description") && typeof metadata.description !== "string") {
                     throw new Error(`${label} description for tag "${name}" must be a string.`);
                 }
@@ -199,10 +222,10 @@ function validateMappingEntry(entry, filePath) {
         }
     }
 
-    if (Object.hasOwn(entry, "folder-listing")) {
-        const folderListing = entry["folder-listing"];
+    if (Object.hasOwn(entry, "folderListing")) {
+        const folderListing = entry.folderListing;
         if (!entry.collection) {
-            throw new Error(`${label} folder-listing requires a collection.`);
+            throw new Error(`${label} folderListing requires a collection.`);
         }
         if (
             !folderListing ||
@@ -213,30 +236,37 @@ function validateMappingEntry(entry, filePath) {
             typeof folderListing.layout !== "string" ||
             !folderListing.layout.trim()
         ) {
-            throw new Error(`${label} folder-listing must define non-empty path and layout values.`);
+            throw new Error(`${label} folderListing must define non-empty path and layout values.`);
+        }
+        validateCamelCaseKeys(folderListing, `${label} folderListing`);
+        for (const [name, metadata] of Object.entries(folderListing.folders ?? {})) {
+            if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+                throw new Error(`${label} metadata for folder "${name}" must be an object.`);
+            }
+            validateCamelCaseKeys(metadata, `${label} metadata for folder "${name}"`);
         }
     }
 
-    if (Object.hasOwn(entry, "collection-views")) {
-        const views = entry["collection-views"];
+    if (Object.hasOwn(entry, "collectionViews")) {
+        const views = entry.collectionViews;
         if (!entry.collection) {
-            throw new Error(`${label} collection-views requires a collection.`);
+            throw new Error(`${label} collectionViews requires a collection.`);
         }
         if (!views || typeof views !== "object" || Array.isArray(views)) {
-            throw new Error(`${label} collection-views must be an object keyed by view name.`);
+            throw new Error(`${label} collectionViews must be an object keyed by view name.`);
         }
 
         const reservedCollectionNames = new Set();
-        if (entry["tag-listing"]) {
+        if (entry.tagListing) {
             reservedCollectionNames.add(`${entry.collection}Tags`);
         }
-        if (entry["folder-listing"]) {
+        if (entry.folderListing) {
             reservedCollectionNames.add(`${entry.collection}Folders`);
         }
-        if (entry["date-split"]?.["ante-listing"]) {
+        if (entry.dateSplit?.anteListing) {
             reservedCollectionNames.add(`${entry.collection}Ante`);
         }
-        if (entry["date-split"]?.["post-listing"]) {
+        if (entry.dateSplit?.postListing) {
             reservedCollectionNames.add(`${entry.collection}Post`);
         }
 
@@ -250,10 +280,10 @@ function validateMappingEntry(entry, filePath) {
         }
     }
 
-    if (Object.hasOwn(entry, "date-split")) {
-        const dateSplit = entry["date-split"];
+    if (Object.hasOwn(entry, "dateSplit")) {
+        const dateSplit = entry.dateSplit;
         if (!entry.collection) {
-            throw new Error(`${label} date-split requires a collection.`);
+            throw new Error(`${label} dateSplit requires a collection.`);
         }
         if (
             !dateSplit ||
@@ -262,16 +292,22 @@ function validateMappingEntry(entry, filePath) {
             typeof dateSplit.key !== "string" ||
             !dateSplit.key.trim()
         ) {
-            throw new Error(`${label} date-split must be an object with a non-empty key.`);
+            throw new Error(`${label} dateSplit must be an object with a non-empty key.`);
         }
 
         const validateSplitListing = (fieldName) => {
             if (!Object.hasOwn(dateSplit, fieldName)) return;
-            validateViewListing(dateSplit[fieldName], `${label} date-split ${fieldName}`);
+            validateViewListing(dateSplit[fieldName], `${label} dateSplit ${fieldName}`);
         };
 
-        validateSplitListing("ante-listing");
-        validateSplitListing("post-listing");
+        for (const key of Object.keys(dateSplit)) {
+            if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
+                throw new Error(`${label} dateSplit setting "${key}" must use camelCase.`);
+            }
+        }
+
+        validateSplitListing("anteListing");
+        validateSplitListing("postListing");
     }
 
     return entry;

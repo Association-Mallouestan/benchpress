@@ -34,7 +34,7 @@ name: upcoming-events
 eyebrow: Calendar
 title: Upcoming gatherings
 count: 3
-by-tag:
+byTag:
   - workshop
 ```
 ````
@@ -53,14 +53,14 @@ Call `helpers.component(name, props, ctx)`:
 != helpers.component('my-component', { heading: 'Hello' }, locals)
 ```
 
-## Loading default props with `from-data`
+## Loading default props with `fromData`
 
-Any component (from Markdown or Pug) can optionally pull default props from global data loaded from `data/` using `from-data`:
+Any component (from Markdown or Pug) can optionally pull default props from global data loaded from `data/` using `fromData`:
 
 ````markdown
 ```component
 name: grid-list
-from-data: courses          # Supports dot-paths (e.g. catalog.courses)
+fromData: courses          # Supports dot-paths (e.g. catalog.courses)
 title: Nos stages           # Explicit props always override data values
 ```
 ````
@@ -68,13 +68,13 @@ title: Nos stages           # Explicit props always override data values
 In Pug:
 
 ```pug
-!= helpers.component('grid-list', { 'from-data': 'courses', title: 'Nos stages' }, locals)
+!= helpers.component('grid-list', { fromData: 'courses', title: 'Nos stages' }, locals)
 ```
 
 Resolution rules:
 - If the target value is a **plain object**, its properties are shallow-merged into `props`.
 - If the target value is an **array**, it is bound to `items` (i.e. `{ items: value }`).
-- Explicit props always override values loaded via `from-data`.
+- Explicit props always override values loaded via `fromData`.
 - Paths that do not exist, use forbidden prototype keys (`__proto__`, `constructor`, `prototype`), or resolve to a non-object/non-array throw an error with the source file path.
 
 ## Context contract inside a component
@@ -84,8 +84,8 @@ Both Markdown and Pug call sites receive the same variables:
 | Variable | Description |
 | --- | --- |
 | `site`, `data`, `collections`, `navigation`, `page`, `helpers`, `main`, `md`, `eleventyConfig` | Shared globals (available in both Markdown and Pug) |
-| `...props` | Merged props from `from-data` (if any) and explicit props (spread at top level; explicit props always win) |
-| `props` | Raw merged props object (useful for kebab-case keys like `props["by-tag"]`) |
+| `...props` | Merged props from `fromData` (if any) and explicit props (spread at top level; explicit props always win) |
+| `props` | Raw merged props object (for example, `props.byTag`) |
 | `ctx` | Full page/layout context (`env` in Markdown, or `locals` passed to `helpers.component`). Kept namespaced so page frontmatter like `ctx.title` never leaks into a component's own `title` prop. |
 
 Pug template caching is enabled when `NODE_ENV=production` and disabled in development so component edits reload immediately.
