@@ -14,7 +14,12 @@ const commands = [
   {
     name: "Eleventy dev server",
     command: "npx",
-    args: ["eleventy", "--serve", "--port=8080"],
+    args: [
+      "eleventy",
+      "--serve",
+      "--port=8080",
+      `--pathprefix=${process.env.SITE_BASE_PATH || "/"}`,
+    ],
   },
 ];
 

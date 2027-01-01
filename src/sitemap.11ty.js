@@ -17,6 +17,8 @@ export default class Sitemap {
 
   render({ collections, site, sitemapListings, sitemapTagListings, sitemapFolderListings }) {
     const baseUrl = site.url.replace(/\/+$/, "");
+    const basePath = (site.basePath || "/").replace(/^\/+|\/+$/g, "");
+    const siteRoot = new URL(`${basePath ? `${basePath}/` : ""}`, `${baseUrl}/`);
     console.debug("> Rendering the sitemap.xml");
     console.debug("  Using as base url:", baseUrl);
 
@@ -54,7 +56,7 @@ export default class Sitemap {
 
     const pageUrls = [...new Set(
       [...contentUrls, ...paginationUrls, ...tagListingUrls, ...folderListingUrls]
-        .map((url) => new URL(url, `${baseUrl}/`).href)
+        .map((url) => new URL(url.replace(/^\/+/, ""), siteRoot).href)
     )];
     console.debug("  Added page urls");
 

@@ -1,6 +1,6 @@
 # Components
 
-Benchpress provides a single unified component renderer ([renderComponent.js](../src/_gen/renderComponent.js)) used by both Markdown fenced blocks and Pug layouts.
+Benchpress provides a single unified component renderer ([renderComponent.js](https://github.com/Association-Mallouestan/benchpress/blob/main/src/_gen/renderComponent.js)) used by both Markdown fenced blocks and Pug layouts.
 
 ## Directory layout & lookup order
 
@@ -22,7 +22,7 @@ components/
     └── contact-form.chunk.js  # Emitted as _site/assets/theme/js/contact-form.js
 ```
 
-See [Front-end Assets](assets.md) for script and style bundling rules.
+See [Front-end Assets](../assets/) for script and style bundling rules.
 
 ## Using components in Markdown
 
