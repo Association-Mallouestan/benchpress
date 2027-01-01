@@ -85,7 +85,7 @@ On Fedora / SELinux systems, add `:Z` to volume mounts (e.g. `:ro,Z` and `:Z`).
 
 ## Publish the Docker image
 
-In GitHub Actions, run **Publish Docker image** with **Run workflow** and enter the image tag to publish. The workflow pushes `ghcr.io/association-mallouestan/benchpress:<tag>`.
+Every push to `main` automatically builds and publishes the image to GHCR with the `main`, `latest`, and `sha-<commit>` tags. You can also run **Publish Docker image** manually in GitHub Actions and enter a tag of your choice. Publishing uses the repository's `GITHUB_TOKEN` (no registry secret is needed). If other repositories need to pull the image, set the package visibility to public in the GitHub package settings.
 
 ## Roadmap
 
