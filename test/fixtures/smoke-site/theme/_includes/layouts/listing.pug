@@ -1,0 +1,9 @@
+extends ../base.pug
+
+block content
+  main
+    h1 Articles
+    ul
+      each item in pagination.items
+        li
+          a(href=item.url)= item.data.title

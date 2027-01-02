@@ -1,0 +1,4 @@
+siteUrl: https://smoke.example.test/
+basePath: /
+theme: theme
+robots: true

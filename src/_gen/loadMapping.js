@@ -1,7 +1,9 @@
 import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import yaml from "js-yaml";
 import { collectionViewCollectionName } from "./collectionViews.js";
 import { groupByCollectionName } from "./grouping.js";
+import { normalizeLegacyGrouping, normalizeLegacyOptionKeys } from "./legacyConfig.js";
 
 let mappingPromise;
 
@@ -28,14 +30,6 @@ function isScalarValue(value) {
     );
 }
 
-function validateCamelCaseKeys(value, label) {
-    for (const key of Object.keys(value)) {
-        if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
-            throw new Error(`${label} setting "${key}" must use camelCase.`);
-        }
-    }
-}
-
 function validateViewListing(listing, label) {
     if (
         !listing ||
@@ -52,18 +46,12 @@ function validateViewListing(listing, label) {
     ) {
         throw new Error(`${label} must define path, layout, and a positive pagination size.`);
     }
-    validateCamelCaseKeys(listing, label);
-    validateCamelCaseKeys(listing.pagination, `${label} pagination`);
 }
 
 function validateCollectionView(name, view, entry, label) {
-    if (!/^[a-z][a-zA-Z0-9]*$/.test(name)) {
-        throw new Error(`${label} collectionViews names must be lower camelCase.`);
-    }
     if (!view || typeof view !== "object" || Array.isArray(view)) {
         throw new Error(`${label} collection view "${name}" must be an object.`);
     }
-    validateCamelCaseKeys(view, `${label} collection view "${name}"`);
 
     const where = view.where;
     if (
@@ -77,8 +65,6 @@ function validateCollectionView(name, view, entry, label) {
     ) {
         throw new Error(`${label} collection view "${name}" must define a field and supported operator.`);
     }
-    validateCamelCaseKeys(where, `${label} collection view "${name}" where`);
-
     if (["exists", "notExists"].includes(where.operator)) {
         if (Object.hasOwn(where, "value")) {
             throw new Error(`${label} collection view "${name}" operator "${where.operator}" does not take a value.`);
@@ -111,9 +97,6 @@ function validateCollectionView(name, view, entry, label) {
 }
 
 function validateGroupByEntry(key, group, label) {
-    if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
-        throw new Error(`${label} groupBy key "${key}" must be lower camelCase.`);
-    }
     if (
         !group ||
         typeof group !== "object" ||
@@ -125,7 +108,6 @@ function validateGroupByEntry(key, group, label) {
     ) {
         throw new Error(`${label} groupBy "${key}" must define non-empty path and layout values.`);
     }
-    validateCamelCaseKeys(group, `${label} groupBy "${key}"`);
 
     if (Object.hasOwn(group, "sortBy") && (typeof group.sortBy !== "string" || !group.sortBy.trim())) {
         throw new Error(`${label} groupBy "${key}" sortBy must be a non-empty field name.`);
@@ -147,7 +129,6 @@ function validateGroupByEntry(key, group, label) {
             if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
                 throw new Error(`${label} metadata for "${key}" value "${name}" must be an object.`);
             }
-            validateCamelCaseKeys(metadata, `${label} metadata for "${key}" value "${name}"`);
             if (Object.hasOwn(metadata, "description") && typeof metadata.description !== "string") {
                 throw new Error(`${label} description for "${key}" value "${name}" must be a string.`);
             }
@@ -170,15 +151,7 @@ export function validateMappingEntry(entry, filePath) {
         throw new Error(`${label} must contain a mapping object.`);
     }
 
-    validateCamelCaseKeys(entry, label);
-
-    for (const legacyField of ["tagListing", "folderListing"]) {
-        if (Object.hasOwn(entry, legacyField)) {
-            throw new Error(`${label} "${legacyField}" has been replaced by "groupBy".`);
-        }
-    }
-
-    const renderFields = ["permalink", "layout", "collection", "datePrefixed", "listing", "pastListing", "dateSplit", "collectionViews", "groupBy", "sortBy", "sortOrder", "indexAsRoot"];
+    const renderFields = ["permalink", "layout", "collection", "datePrefixed", "listing", "pastListing", "dateSplit", "collectionViews", "groupBy", "tagListing", "folderListing", "sortBy", "sortOrder", "indexAsRoot"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
@@ -198,15 +171,13 @@ export function validateMappingEntry(entry, filePath) {
     ) {
         throw new Error(`${label} sortOrder must be "asc" or "desc" and requires sortBy.`);
     }
-    for (const listingKey of ["listing", "pastListing"]) {
-        const listing = entry[listingKey];
-        if (!listing || typeof listing !== "object" || Array.isArray(listing)) continue;
-        validateCamelCaseKeys(listing, `${label} ${listingKey}`);
-        if (listing.pagination && typeof listing.pagination === "object" && !Array.isArray(listing.pagination)) {
-            validateCamelCaseKeys(listing.pagination, `${label} ${listingKey} pagination`);
+    if (!entry.collection) {
+        const collectionField = ["listing", "pastListing", "sortBy", "sortOrder"]
+            .find((field) => Object.hasOwn(entry, field));
+        if (collectionField) {
+            throw new Error(`${label} ${collectionField} requires a collection.`);
         }
     }
-
     if (entry.passthroughCopy === true) {
         if (typeof entry.output !== "boolean") {
             throw new Error(`${label} must set output to true or false for passthrough copying.`);
@@ -298,12 +269,6 @@ export function validateMappingEntry(entry, filePath) {
             validateViewListing(dateSplit[fieldName], `${label} dateSplit ${fieldName}`);
         };
 
-        for (const key of Object.keys(dateSplit)) {
-            if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
-                throw new Error(`${label} dateSplit setting "${key}" must use camelCase.`);
-            }
-        }
-
         validateSplitListing("anteListing");
         validateSplitListing("postListing");
     }
@@ -313,7 +278,7 @@ export function validateMappingEntry(entry, filePath) {
 
 export function loadMapping() {
     if (!mappingPromise) {
-        const mappingsDirectory = new URL("../../config/mappings/", import.meta.url);
+        const mappingsDirectory = path.resolve("config/mappings");
         mappingPromise = readdir(mappingsDirectory, { withFileTypes: true })
             .then((entries) => entries
                 .filter((entry) => entry.isFile() && /\.ya?ml$/i.test(entry.name))
@@ -326,8 +291,11 @@ export function loadMapping() {
 
                 return Promise.all(fileNames.map(async (fileName) => {
                     const filePath = `config/mappings/${fileName}`;
-                    const contents = await readFile(new URL(fileName, mappingsDirectory), "utf8");
-                    return validateMappingEntry(yaml.load(contents), filePath);
+                    const contents = await readFile(path.join(mappingsDirectory, fileName), "utf8");
+                    const mapping = normalizeLegacyGrouping(
+                        normalizeLegacyOptionKeys(yaml.load(contents))
+                    );
+                    return validateMappingEntry(mapping, filePath);
                 }));
             })
             .catch((error) => {

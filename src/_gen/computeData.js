@@ -48,7 +48,7 @@ export default function computeData(mapping) {
             if (data.layout) return data.layout;
 
             const map = getMapping(data);
-            return map ? `layouts/${map.layout}.pug` : undefined;
+            return map?.layout ? `layouts/${map.layout}.pug` : undefined;
         }
     }
 }

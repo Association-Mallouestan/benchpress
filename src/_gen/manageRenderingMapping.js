@@ -8,11 +8,11 @@ import {
 import createGroupListingsTemplate from './../group-listings.11ty.js';
 
 export default function manageRenderingMappings(eleventyConfig, renderingMappings, dateTimezone = "UTC") {
-    console.debug(`> Processing rendering mappings for collections`);
+    console.debug(`> Processing rendering mappings`);
     for (const map of renderingMappings) {
-        // Check if the necessary properties exist before proceeding
         if (!map.collection) {
-            throw new Error(`Mapping for "${map.collection}" must have at least one of the following: collection`);
+            console.debug(`  * Processing page-only rendering mapping for ${map.source}`);
+            continue;
         }
         console.debug("  * Processing rendering specifications for ", map.collection)
 

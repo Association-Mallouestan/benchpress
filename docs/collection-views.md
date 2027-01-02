@@ -8,7 +8,7 @@ Collection views let a mapping expose filtered subsets of a collection without d
 
 ## Define views in a collection mapping
 
-Add a `collectionViews` mapping keyed by lower camelCase names. Each view requires a single `where` condition. `sortBy` and `sortOrder` can override the mapping's collection sort.
+Add a `collectionViews` mapping keyed by lower camelCase names by convention. Each view requires a single `where` condition. `sortBy` and `sortOrder` can override the mapping's collection sort.
 
 ```yaml
 collection: events

@@ -1,0 +1,13 @@
+source: articles
+collection: articles
+layout: article
+permalink: /articles/:slug/
+groupBy:
+  tags:
+    path: tags
+    layout: group
+listing:
+  path: articles
+  layout: listing
+  pagination:
+    size: 2

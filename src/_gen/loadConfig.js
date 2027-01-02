@@ -1,25 +1,10 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import yaml from "js-yaml";
+import { normalizeLegacyOptionKeys } from "./legacyConfig.js";
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function validateCamelCaseKeys(value, filePath, parentPath = "") {
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => validateCamelCaseKeys(item, filePath, `${parentPath}[${index}]`));
-    return;
-  }
-  if (!isPlainObject(value)) return;
-
-  for (const [key, nestedValue] of Object.entries(value)) {
-    const keyPath = parentPath ? `${parentPath}.${key}` : key;
-    if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
-      throw new Error(`"${filePath}" setting "${keyPath}" must use camelCase.`);
-    }
-    validateCamelCaseKeys(nestedValue, filePath, keyPath);
-  }
 }
 
 export async function loadYamlFile(filePath, { required = true, defaultValue = null } = {}) {
@@ -42,11 +27,12 @@ export async function loadYamlFile(filePath, { required = true, defaultValue = n
 }
 
 export async function loadMainConfig(filePath = "config/main.yml") {
-  const main = await loadYamlFile(filePath, { required: false, defaultValue: {} });
+  const main = normalizeLegacyOptionKeys(
+    await loadYamlFile(filePath, { required: false, defaultValue: {} })
+  );
   if (!isPlainObject(main)) {
     throw new Error(`"${filePath}" must contain a YAML mapping object.`);
   }
-  validateCamelCaseKeys(main, filePath);
   if (Object.hasOwn(main, "dateTimezone")) {
     if (typeof main.dateTimezone !== "string" || !main.dateTimezone.trim()) {
       throw new Error(`"${filePath}" dateTimezone must be a non-empty IANA time zone.`);
@@ -96,10 +82,9 @@ export function resolveThemeDir(main = {}, env = process.env) {
 }
 
 export async function loadThemeCacheConfig(filePath = "theme/cache.yaml") {
-  const cacheConfig = await loadYamlFile(filePath, { required: true });
+  const cacheConfig = normalizeLegacyOptionKeys(await loadYamlFile(filePath, { required: true }));
   if (!isPlainObject(cacheConfig)) {
     throw new Error(`"${filePath}" must contain a YAML mapping object.`);
   }
-  validateCamelCaseKeys(cacheConfig, filePath);
   return cacheConfig;
 }

@@ -1,7 +1,7 @@
 ---
 title: "Front-end Assets"
 folders:
-  - site-building
+  - getting-started
 ---
 
 Benchpress compiles and minifies JS and CSS directly into `_site/assets/theme/`, leaving `theme/` untouched and read-only friendly.

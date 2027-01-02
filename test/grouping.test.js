@@ -9,6 +9,7 @@ import {
     groupUrl,
 } from "../src/_gen/grouping.js";
 import { validateMappingEntry } from "../src/_gen/loadMapping.js";
+import { normalizeLegacyGrouping, normalizeLegacyOptionKeys } from "../src/_gen/legacyConfig.js";
 
 test("groupBy collection names and slugs are normalized consistently", () => {
     assert.equal(groupByCollectionName("articles", "tags"), "articlesTags");
@@ -110,7 +111,7 @@ test("buildGroupPages groups, attaches metadata, detects slug collisions, and so
     );
 });
 
-test("validateMappingEntry accepts groupBy, rejects legacy keys, and detects view conflicts", () => {
+test("validateMappingEntry validates groupBy and maps legacy grouping settings", () => {
     assert.doesNotThrow(() => validateMappingEntry({
         source: "articles",
         collection: "articles",
@@ -126,14 +127,45 @@ test("validateMappingEntry accepts groupBy, rejects legacy keys, and detects vie
         },
     }, "articles.yml"));
 
+    const legacy = normalizeLegacyGrouping(normalizeLegacyOptionKeys({
+        source: "articles",
+        collection: "articles",
+        "tag-listing": {
+            path: "t",
+            layout: "tag-list",
+            tags: { guide: { title: "Guide" } },
+        },
+        "folder-listing": {
+            path: "f",
+            layout: "folder-list",
+            folders: { intro: { title: "Introduction" } },
+        },
+    }));
+    assert.deepEqual(legacy.groupBy, {
+        tags: {
+            path: "t",
+            layout: "tag-list",
+            metadata: { guide: { title: "Guide" } },
+        },
+        folders: {
+            path: "f",
+            layout: "folder-list",
+            metadata: { intro: { title: "Introduction" } },
+        },
+    });
+    assert.doesNotThrow(() => validateMappingEntry(legacy, "articles.yml"));
+    assert.ok(normalizeLegacyOptionKeys({
+        groupBy: { "tag-listing": { path: "t", layout: "tag-list" } },
+    }).groupBy["tag-listing"]);
     assert.throws(
-        () => validateMappingEntry({ source: "articles", collection: "articles", tagListing: {} }, "articles.yml"),
-        /replaced by "groupBy"/
+        () => validateMappingEntry({
+            source: "articles",
+            collection: "articles",
+            groupBy: { tags: { path: "t" } },
+        }, "articles.yml"),
+        /must define non-empty path and layout/
     );
-    assert.throws(
-        () => validateMappingEntry({ source: "articles", collection: "articles", folderListing: {} }, "articles.yml"),
-        /replaced by "groupBy"/
-    );
+
     assert.throws(
         () => validateMappingEntry({
             source: "articles",

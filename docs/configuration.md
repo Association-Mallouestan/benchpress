@@ -6,7 +6,7 @@ folders:
 
 Benchpress preloads site configuration from `config/` (watched automatically during `npm run dev`), while template data in `data/` is loaded recursively through Eleventy's native data cascade (`dir.data: "../data/"`).
 
-Benchpress configuration option names use camelCase exclusively; old kebab-case option names are rejected with an error. This applies to `config/main.yml`, mapping options, cache settings, and component options. User-defined content fields—including fields in `data/` and `config/virtual.yml`—are data, not Benchpress option names, and retain their original names.
+Use camelCase for Benchpress configuration option names. Known legacy kebab-case option names are normalized for compatibility; unknown or misspelled names are not rejected and may be ignored. User-defined content fields—including fields in `data/` and `config/virtual.yml`—are data, not Benchpress option names, and retain their original names.
 
 For example, rename `site-url` to `siteUrl`, `base-path` to `basePath`, `date-timezone` to `dateTimezone`, `404-page` to `pageNotFound`, `front-caching` to `frontCaching`, `collection-views` to `collectionViews`, `date-split` to `dateSplit`, `group-by` to `groupBy`, `passthrough-copy` to `passthroughCopy`, and `index-as-root` to `indexAsRoot`. Nested options follow the same convention (`anteListing`, `postListing`, `cachePrefix`, `sitemapPageLimit`, `defaultSeconds`, and `imagesSeconds`).
 
@@ -74,9 +74,19 @@ frontCaching:
 
 ## `config/mappings/*.yml`
 
-Each YAML file in `config/mappings/` defines either a **rendering mapping** (collection) or a **passthrough copy mapping**.
+Each YAML file in `config/mappings/` defines either a **rendering mapping** (with or without a collection) or a **passthrough copy mapping**.
 
 ### Rendering mapping
+
+Page-only mappings render pages from a source directory without registering a collection:
+
+```yaml
+source: pages
+layout: page
+permalink: /:slug
+```
+
+Use `collection` when the source should be available as a collection or needs collection features such as listings, sorting, or `groupBy`.
 
 ```yaml
 collection: articles
@@ -127,7 +137,7 @@ Sorting rules for items inside each group:
 - `sortBy`: `groupBy.<key>.sortBy` → mapping `sortBy` → `"date"`.
 - `sortOrder`: `groupBy.<key>.sortOrder` → `"asc"` (when overriding `sortBy`) → mapping `sortOrder` → `"desc"` when defaulting to `"date"` (else `"asc"`).
 
-Legacy `tagListing` and `folderListing` mapping keys have been replaced by `groupBy`.
+Use `groupBy` for grouped listings. Legacy `tagListing` and `folderListing` mapping keys are still accepted and mapped to `groupBy.tags` and `groupBy.folders`.
 
 ```yaml
 

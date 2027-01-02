@@ -176,10 +176,10 @@ export function renderComponent(name, props = {}, options = {}) {
   }
 
   const safeProps = isPlainObject(props) ? props : {};
-  if (Object.hasOwn(safeProps, "from-data")) {
-    throw new Error(`[component] "from-data" is no longer supported; use "fromData"${location}.`);
-  }
-  const { fromData: fromDataPath, ...explicitProps } = safeProps;
+  const fromDataPath = safeProps.fromData ?? safeProps["from-data"];
+  const explicitProps = { ...safeProps };
+  delete explicitProps.fromData;
+  delete explicitProps["from-data"];
   const sharedGlobals = pickSharedGlobals(globals, ctx);
 
   let fromDataProps = {};

@@ -1,0 +1,4 @@
+source: images
+passthroughCopy: true
+output: true
+destination: assets/images
