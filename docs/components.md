@@ -1,4 +1,8 @@
-# Components
+---
+title: "Components"
+folders:
+  - site-building
+---
 
 Benchpress provides a single unified component renderer ([renderComponent.js](https://github.com/Association-Mallouestan/benchpress/blob/main/src/_gen/renderComponent.js)) used by both Markdown fenced blocks and Pug layouts.
 

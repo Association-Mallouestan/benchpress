@@ -1,4 +1,8 @@
-# Configuration & Data
+---
+title: "Configuration & Data"
+folders:
+  - site-building
+---
 
 Benchpress preloads site configuration from `config/` (watched automatically during `npm run dev`), while template data in `data/` is loaded recursively through Eleventy's native data cascade (`dir.data: "../data/"`).
 

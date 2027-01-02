@@ -1,4 +1,8 @@
-# Getting started with Docker
+---
+title: "Getting started with Docker"
+folders:
+  - getting-started
+---
 
 The quickest way to try Benchpress is to clone the [Benchpress Plate](https://github.com/Association-Mallouestan/benchpress-plate), a starter site with sample content and a ready-to-use theme. You do not need to clone or build Benchpress itself: the plate's scripts pull the public Benchpress image from GitHub Container Registry (GHCR).
 

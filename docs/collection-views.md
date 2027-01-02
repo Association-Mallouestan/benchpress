@@ -1,4 +1,8 @@
-# Collection Views
+---
+title: "Collection Views"
+folders:
+  - site-building
+---
 
 Collection views let a mapping expose filtered subsets of a collection without duplicating content. Each view is an independent query: views can overlap, and an item can appear in more than one view.
 

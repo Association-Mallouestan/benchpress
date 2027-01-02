@@ -1,4 +1,8 @@
-# Understanding the folder structure
+---
+title: "Understanding the folder structure"
+folders:
+  - getting-started
+---
 
 After [getting started with Docker](../getting-started-docker/), take a moment to see how the Benchpress Plate organizes a site. Keeping content separate from configuration and presentation makes the site easier to understand and change.
 
