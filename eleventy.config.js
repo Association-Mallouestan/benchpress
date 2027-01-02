@@ -17,6 +17,7 @@ import customMarkdownEngine from './src/_gen/customMarkdownEngine.js';
 import Sitemap from './src/sitemap.11ty.js';
 import { createHelpers } from './src/_gen/helpers.js';
 import { getCollectionViews } from './src/_gen/collectionViews.js';
+import { getGroupConfigs } from './src/_gen/grouping.js';
 import preprocessing from './src/_gen/preprocessing.js';
 import manageRobotsTxt from './src/_gen/robots.js';
 import manage404 from './src/_gen/manage404.js';
@@ -123,21 +124,15 @@ export default async function (eleventyConfig) {
   });
 
 
-  const sitemapTagListings = renderingMappings
-    .filter((entry) => entry.collection && entry.tagListing)
-    .map((entry) => ({
-      collection: `${entry.collection}Tags`,
-      path: entry.tagListing.path.replace(/^\/+|\/+$/g, ""),
+  const sitemapGroupListings = renderingMappings.flatMap((entry) => {
+    if (!entry.collection || !entry.groupBy) return [];
+    return getGroupConfigs(entry).map((groupConfig) => ({
+      collection: groupConfig.collectionName,
+      path: groupConfig.path.replace(/^\/+|\/+$/g, ""),
     }));
-  const sitemapFolderListings = renderingMappings
-    .filter((entry) => entry.collection && entry.folderListing)
-    .map((entry) => ({
-      collection: `${entry.collection}Folders`,
-      path: entry.folderListing.path.replace(/^\/+|\/+$/g, ""),
-    }));
+  });
   eleventyConfig.addGlobalData("sitemapListings", sitemapListings);
-  eleventyConfig.addGlobalData("sitemapTagListings", sitemapTagListings);
-  eleventyConfig.addGlobalData("sitemapFolderListings", sitemapFolderListings);
+  eleventyConfig.addGlobalData("sitemapGroupListings", sitemapGroupListings);
   eleventyConfig.addTemplate("sitemap.11ty.js", Sitemap);
 
   if (main.frontCaching) {

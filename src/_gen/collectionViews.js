@@ -167,6 +167,14 @@ export function sortCollectionItems(items, sortBy, sortOrder = "asc") {
     items.sort((a, b) => {
         const left = a.data[sortBy];
         const right = b.data[sortBy];
+        if (
+            typeof left === "number" &&
+            typeof right === "number" &&
+            Number.isFinite(left) &&
+            Number.isFinite(right)
+        ) {
+            return direction * (left - right);
+        }
         const compareAsDates =
             sortBy === "date" ||
             left instanceof Date ||

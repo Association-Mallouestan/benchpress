@@ -1,5 +1,4 @@
-import { getTagData, getTagNames, tagUrl } from "./tagging.js";
-import { folderUrl } from "./foldering.js";
+import { getGroupConfigs, groupUrl } from "./grouping.js";
 
 export default function computeData(mapping) {
     const getMapping = (data) => {
@@ -8,62 +7,41 @@ export default function computeData(mapping) {
     };
 
     return {
-        title: (data) => data.tagPage?.metadata?.title || data.tagPage?.name || data.title,
+        title: (data) => data.groupPage?.metadata?.title || data.groupPage?.name || data.title,
 
-        tags: (data) => {
+        groupData: (data) => {
             const map = getMapping(data);
-            const tags = Array.isArray(data.tags) ? data.tags : [];
-            const mappingTags = map?.collection ? [map.collection] : [];
-            return [...new Set([...tags, ...mappingTags])];
-        },
-
-        tagLinks: (data) => {
-            const map = getMapping(data);
-            const tagListing = map?.tagListing;
-            if (!tagListing) return [];
-
-            const tags = getTagNames(data.tags, map.collection);
-            return tags.map((name) => ({
-                name,
-                url: tagUrl(name, tagListing.path),
-            }));
-        },
-
-        tagData: (data) => {
-            const map = getMapping(data);
-            const tagData = getTagData(
-                data.tags,
-                map?.collection,
-                map?.tagListing?.tags
-            );
-            return tagData;
-        },
-
-        folderData: (data) => {
-            const map = getMapping(data);
-            if (!map?.collection || !map.folderListing) return [];
+            if (!map?.collection || !map.groupBy) return {};
 
             const inputPath = data.page.inputPath.replace(/\\/g, "/");
-            const folders = data.collections?.[`${map.collection}Folders`] ?? [];
+            const result = {};
 
-            return folders.flatMap((folder) => {
-                const currentIndex = folder.resources.findIndex((resource) =>
-                    resource.inputPath.replace(/\\/g, "/") === inputPath
-                );
-                if (currentIndex === -1) return [];
+            for (const groupConfig of getGroupConfigs(map)) {
+                const groups = data.collections?.[groupConfig.collectionName] ?? [];
+                const memberships = groups.flatMap((group) => {
+                    const currentIndex = group.items.findIndex((item) =>
+                        item.inputPath.replace(/\\/g, "/") === inputPath
+                    );
+                    if (currentIndex === -1) return [];
 
-                return [{
-                    name: folder.name,
-                    slug: folder.slug,
-                    url: folder.url,
-                    count: folder.resources.length,
-                    resources: folder.resources,
-                    currentIndex,
-                    previous: folder.resources[currentIndex - 1] ?? null,
-                    next: folder.resources[currentIndex + 1] ?? null,
-                    metadata: map.folderListing.folders ?? null
-                }];
-            });
+                    return [{
+                        name: group.name,
+                        slug: group.slug,
+                        key: group.key,
+                        url: group.url,
+                        count: group.items.length,
+                        items: group.items,
+                        currentIndex,
+                        previous: group.items[currentIndex - 1] ?? null,
+                        next: group.items[currentIndex + 1] ?? null,
+                        metadata: group.metadata ?? {},
+                    }];
+                });
+
+                result[groupConfig.key] = memberships;
+            }
+
+            return result;
         },
 
         layout: (data) => {
@@ -85,20 +63,17 @@ export function computePermalink(mapping, data) {
 
     const inputPath = data.page.inputPath.replace(/\\/g, "/");
 
-    const tagListing = mapping.find((entry) => {
-        const listingPath = entry.tagListing?.path?.replace(/^\/+|\/+$/g, "");
-        return listingPath && inputPath === `./content/${listingPath}/index.11ty.js`;
-    });
-    if (tagListing && typeof data.tagPage?.slug === "string") {
-        return tagUrl(data.tagPage.name, tagListing.tagListing.path);
-    }
-
-    const folderListing = mapping.find((entry) => {
-        const listingPath = entry.folderListing?.path?.replace(/^\/+|\/+$/g, "");
-        return listingPath && inputPath === `./content/${listingPath}/index.11ty.js`;
-    });
-    if (folderListing && typeof data.folderPage?.slug === "string") {
-        return folderUrl(data.folderPage.name, folderListing.folderListing.path);
+    for (const entry of mapping) {
+        if (!entry.collection || !entry.groupBy) continue;
+        for (const groupConfig of getGroupConfigs(entry)) {
+            const listingPath = groupConfig.path.replace(/^\/+|\/+$/g, "");
+            if (
+                inputPath === `./content/${listingPath}/index.11ty.js` &&
+                typeof data.groupPage?.slug === "string"
+            ) {
+                return groupUrl(data.groupPage.name, groupConfig.path);
+            }
+        }
     }
 
     const isListingTemplate = mapping.some((entry) => {

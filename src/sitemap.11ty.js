@@ -15,7 +15,7 @@ export default class Sitemap {
     };
   }
 
-  render({ collections, site, sitemapListings, sitemapTagListings, sitemapFolderListings }) {
+  render({ collections, site, sitemapListings, sitemapGroupListings = [] }) {
     const baseUrl = site.url.replace(/\/+$/, "");
     const basePath = (site.basePath || "/").replace(/^\/+|\/+$/g, "");
     const siteRoot = new URL(`${basePath ? `${basePath}/` : ""}`, `${baseUrl}/`);
@@ -46,16 +46,13 @@ export default class Sitemap {
     });
     console.debug("  Added paginationUrls");
 
-    const tagListingUrls = sitemapTagListings.flatMap(({ collection, path }) =>
-      (collections[collection] || []).map((tag) => `/${path}/${tag.slug}/`)
+    const groupListingUrls = sitemapGroupListings.flatMap(({ collection, path }) =>
+      (collections[collection] || []).map((group) => `/${path}/${group.slug}/`)
     );
-    const folderListingUrls = sitemapFolderListings.flatMap(({ collection, path }) =>
-      (collections[collection] || []).map((folder) => `/${path}/${folder.slug}/`)
-    );
-    console.debug("  Added folder and tags based urls");
+    console.debug("  Added groupBy based urls");
 
     const pageUrls = [...new Set(
-      [...contentUrls, ...paginationUrls, ...tagListingUrls, ...folderListingUrls]
+      [...contentUrls, ...paginationUrls, ...groupListingUrls]
         .map((url) => new URL(url.replace(/^\/+/, ""), siteRoot).href)
     )];
     console.debug("  Added page urls");

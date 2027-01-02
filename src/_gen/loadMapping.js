@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import yaml from "js-yaml";
 import { collectionViewCollectionName } from "./collectionViews.js";
+import { groupByCollectionName } from "./grouping.js";
 
 let mappingPromise;
 
@@ -109,6 +110,60 @@ function validateCollectionView(name, view, entry, label) {
     }
 }
 
+function validateGroupByEntry(key, group, label) {
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) {
+        throw new Error(`${label} groupBy key "${key}" must be lower camelCase.`);
+    }
+    if (
+        !group ||
+        typeof group !== "object" ||
+        Array.isArray(group) ||
+        typeof group.path !== "string" ||
+        !group.path.trim() ||
+        typeof group.layout !== "string" ||
+        !group.layout.trim()
+    ) {
+        throw new Error(`${label} groupBy "${key}" must define non-empty path and layout values.`);
+    }
+    validateCamelCaseKeys(group, `${label} groupBy "${key}"`);
+
+    if (Object.hasOwn(group, "sortBy") && (typeof group.sortBy !== "string" || !group.sortBy.trim())) {
+        throw new Error(`${label} groupBy "${key}" sortBy must be a non-empty field name.`);
+    }
+    if (Object.hasOwn(group, "sortOrder") && !["asc", "desc"].includes(group.sortOrder)) {
+        throw new Error(`${label} groupBy "${key}" sortOrder must be "asc" or "desc".`);
+    }
+
+    if (Object.hasOwn(group, "metadata")) {
+        const metadataMap = group.metadata;
+        if (!metadataMap || typeof metadataMap !== "object" || Array.isArray(metadataMap)) {
+            throw new Error(`${label} groupBy "${key}" metadata must be an object keyed by group value.`);
+        }
+
+        for (const [name, metadata] of Object.entries(metadataMap)) {
+            if (!name.trim()) {
+                throw new Error(`${label} groupBy "${key}" metadata names must be non-empty.`);
+            }
+            if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+                throw new Error(`${label} metadata for "${key}" value "${name}" must be an object.`);
+            }
+            validateCamelCaseKeys(metadata, `${label} metadata for "${key}" value "${name}"`);
+            if (Object.hasOwn(metadata, "description") && typeof metadata.description !== "string") {
+                throw new Error(`${label} description for "${key}" value "${name}" must be a string.`);
+            }
+            if (Object.hasOwn(metadata, "title") && typeof metadata.title !== "string") {
+                throw new Error(`${label} title for "${key}" value "${name}" must be a string.`);
+            }
+            if (
+                Object.hasOwn(metadata, "hue") &&
+                (typeof metadata.hue !== "number" || !Number.isFinite(metadata.hue) || metadata.hue < 0 || metadata.hue > 360)
+            ) {
+                throw new Error(`${label} hue for "${key}" value "${name}" must be a number from 0 to 360.`);
+            }
+        }
+    }
+}
+
 export function validateMappingEntry(entry, filePath) {
     const label = `mapping file "${filePath}"`;
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
@@ -117,7 +172,13 @@ export function validateMappingEntry(entry, filePath) {
 
     validateCamelCaseKeys(entry, label);
 
-    const renderFields = ["permalink", "layout", "collection", "datePrefixed", "listing", "pastListing", "dateSplit", "collectionViews", "tagListing", "folderListing", "sortBy", "sortOrder", "indexAsRoot"];
+    for (const legacyField of ["tagListing", "folderListing"]) {
+        if (Object.hasOwn(entry, legacyField)) {
+            throw new Error(`${label} "${legacyField}" has been replaced by "groupBy".`);
+        }
+    }
+
+    const renderFields = ["permalink", "layout", "collection", "datePrefixed", "listing", "pastListing", "dateSplit", "collectionViews", "groupBy", "sortBy", "sortOrder", "indexAsRoot"];
 
     if (typeof entry.source !== "string" || !entry.source.trim()) {
         throw new Error(`${label} must specify a non-empty source.`);
@@ -174,76 +235,16 @@ export function validateMappingEntry(entry, filePath) {
         throw new Error(`${label} destination is only valid when passthroughCopy is true.`);
     }
 
-    if (Object.hasOwn(entry, "tagListing")) {
-        const tagListing = entry.tagListing;
+    if (Object.hasOwn(entry, "groupBy")) {
+        const groupBy = entry.groupBy;
         if (!entry.collection) {
-            throw new Error(`${label} tagListing requires a collection.`);
+            throw new Error(`${label} groupBy requires a collection.`);
         }
-        if (
-            !tagListing ||
-            typeof tagListing !== "object" ||
-            Array.isArray(tagListing) ||
-            typeof tagListing.path !== "string" ||
-            !tagListing.path.trim() ||
-            typeof tagListing.layout !== "string" ||
-            !tagListing.layout.trim()
-        ) {
-            throw new Error(`${label} tagListing must define non-empty path and layout values.`);
+        if (!groupBy || typeof groupBy !== "object" || Array.isArray(groupBy)) {
+            throw new Error(`${label} groupBy must be an object keyed by front matter field name.`);
         }
-        validateCamelCaseKeys(tagListing, `${label} tagListing`);
-
-        if (Object.hasOwn(tagListing, "tags")) {
-            const tags = tagListing.tags;
-            if (!tags || typeof tags !== "object" || Array.isArray(tags)) {
-                throw new Error(`${label} tagListing tags must be an object keyed by tag name.`);
-            }
-
-            for (const [name, metadata] of Object.entries(tags)) {
-                if (!name.trim()) {
-                    throw new Error(`${label} tagListing tag names must be non-empty.`);
-                }
-                if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
-                    throw new Error(`${label} metadata for tag "${name}" must be an object.`);
-                }
-                validateCamelCaseKeys(metadata, `${label} metadata for tag "${name}"`);
-                if (Object.hasOwn(metadata, "description") && typeof metadata.description !== "string") {
-                    throw new Error(`${label} description for tag "${name}" must be a string.`);
-                }
-                if (Object.hasOwn(metadata, "title") && typeof metadata.title !== "string") {
-                    throw new Error(`${label} title for tag "${name}" must be a string.`);
-                }
-                if (
-                    Object.hasOwn(metadata, "hue") &&
-                    (typeof metadata.hue !== "number" || !Number.isFinite(metadata.hue) || metadata.hue < 0 || metadata.hue > 360)
-                ) {
-                    throw new Error(`${label} hue for tag "${name}" must be a number from 0 to 360.`);
-                }
-            }
-        }
-    }
-
-    if (Object.hasOwn(entry, "folderListing")) {
-        const folderListing = entry.folderListing;
-        if (!entry.collection) {
-            throw new Error(`${label} folderListing requires a collection.`);
-        }
-        if (
-            !folderListing ||
-            typeof folderListing !== "object" ||
-            Array.isArray(folderListing) ||
-            typeof folderListing.path !== "string" ||
-            !folderListing.path.trim() ||
-            typeof folderListing.layout !== "string" ||
-            !folderListing.layout.trim()
-        ) {
-            throw new Error(`${label} folderListing must define non-empty path and layout values.`);
-        }
-        validateCamelCaseKeys(folderListing, `${label} folderListing`);
-        for (const [name, metadata] of Object.entries(folderListing.folders ?? {})) {
-            if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
-                throw new Error(`${label} metadata for folder "${name}" must be an object.`);
-            }
-            validateCamelCaseKeys(metadata, `${label} metadata for folder "${name}"`);
+        for (const [key, group] of Object.entries(groupBy)) {
+            validateGroupByEntry(key, group, label);
         }
     }
 
@@ -257,11 +258,8 @@ export function validateMappingEntry(entry, filePath) {
         }
 
         const reservedCollectionNames = new Set();
-        if (entry.tagListing) {
-            reservedCollectionNames.add(`${entry.collection}Tags`);
-        }
-        if (entry.folderListing) {
-            reservedCollectionNames.add(`${entry.collection}Folders`);
+        for (const key of Object.keys(entry.groupBy ?? {})) {
+            reservedCollectionNames.add(groupByCollectionName(entry.collection, key));
         }
         if (entry.dateSplit?.anteListing) {
             reservedCollectionNames.add(`${entry.collection}Ante`);

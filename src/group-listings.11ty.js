@@ -1,12 +1,12 @@
-export default function createFolderListingsTemplate({ layout, collection, metadata }) {
-    return class FolderListingsTemplate {
+export default function createGroupListingsTemplate({ layout, collection }) {
+    return class GroupListingsTemplate {
         data() {
             return {
                 layout: `layouts/${layout}.pug`,
                 pagination: {
                     data: `collections.${collection}`,
                     size: 1,
-                    alias: "folderPage",
+                    alias: "groupPage",
                 },
             };
         }

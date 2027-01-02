@@ -32,19 +32,22 @@ folders:
 ---
 ```
 
-Then configure the collection mapping with a folder listing and optional display metadata:
+Then configure the collection mapping with `groupBy` and optional display metadata:
 
 ```yaml
-folderListing:
-  path: r/folders
-  layout: folder-list
+groupBy:
   folders:
-    getting-started:
-      title: Getting started
-      description: Set up a site and learn its structure.
+    path: r/folders
+    layout: folder-list
+    sortBy: order       # Optional; defaults to the mapping's sortBy, or "date"
+    sortOrder: asc
+    metadata:
+      getting-started:
+        title: Getting started
+        description: Set up a site and learn its structure.
 ```
 
-The folder identifier in the content (`getting-started`) matches the key under `folderListing.folders`. The `path` sets the route prefix, so this example creates a browsable section at `/r/folders/getting-started/`. Items can belong to more than one folder by listing multiple names in their front matter.
+The folder identifier in the content (`getting-started`) matches the key under `groupBy.folders.metadata`. The `path` sets the route prefix, so this example creates a browsable section at `/r/folders/getting-started/`. Items can belong to more than one folder by listing multiple names in their front matter. The same `groupBy` mechanism also powers `tags` and any other front matter field (e.g. `authors`, `categories`).
 
 The Benchpress documentation uses this pattern to group its Docker and folder-structure guides under **Getting started**, and its configuration, collection-view, component, and asset guides under **Site building**. Those sections appear in the docs navigation and on the guides listing page.
 

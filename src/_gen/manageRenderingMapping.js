@@ -1,13 +1,11 @@
 
-import { buildTagPages } from './tagging.js';
-import { buildFolderPages } from './foldering.js';
+import { buildGroupPages, getGroupConfigs } from './grouping.js';
 import {
     createCollectionViewFilter,
     getCollectionViews,
     sortCollectionItems,
 } from './collectionViews.js';
-import createTagListingsTemplate from './../tag-listings.11ty.js';
-import createFolderListingsTemplate from './../folder-listings.11ty.js';
+import createGroupListingsTemplate from './../group-listings.11ty.js';
 
 export default function manageRenderingMappings(eleventyConfig, renderingMappings, dateTimezone = "UTC") {
     console.debug(`> Processing rendering mappings for collections`);
@@ -21,63 +19,28 @@ export default function manageRenderingMappings(eleventyConfig, renderingMapping
         const listTemplateRelPaths = [];
         const collectionViews = getCollectionViews(map);
 
-        // Handle tag listings if specified in the mapping
-        if (map.tagListing) {
-            if(!map.tagListing.path || !map.tagListing.layout){
-                throw new Error(`Tag listing for "${map.collection}" requires a "path" property and "layout" property`);
-            }
-            const tagListing = map.tagListing;
-            const tagCollection = `${map.collection}Tags`;
-            console.debug("    -> Setting up tags for this collection");
-            
-            eleventyConfig.addCollection(tagCollection, (collectionApi) => {
-                const articles = collectionApi.getAll().filter((item) => {
+        // Handle groupBy listings if specified in the mapping
+        for (const groupConfig of getGroupConfigs(map)) {
+            console.debug(`    -> Setting up groupBy "${groupConfig.key}" for ${map.collection} (sortBy: ${groupConfig.sortBy} ${groupConfig.sortOrder})`);
+
+            eleventyConfig.addCollection(groupConfig.collectionName, (collectionApi) => {
+                const items = collectionApi.getAll().filter((item) => {
                     const inputPath = item.inputPath.replace(/\\/g, "/");
                     return inputPath.startsWith(`./content/${map.source}/`);
                 });
 
-                return buildTagPages(articles, map.collection, tagListing.path, tagListing.tags);
+                return buildGroupPages(items, groupConfig, map.collection);
             });
-            console.debug("      - Added a tag collection: ", tagCollection);
+            console.debug("      - Added group collection:", groupConfig.collectionName);
 
             eleventyConfig.addTemplate(
-                `${tagListing.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
-                createTagListingsTemplate({
-                    layout: tagListing.layout,
-                    collection: tagCollection,
+                `${groupConfig.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
+                createGroupListingsTemplate({
+                    layout: groupConfig.layout,
+                    collection: groupConfig.collectionName,
                 })
             );
-            console.debug("      - Added a tag template to go with");
-        }
-
-        // Handle folder listings if specified in the mapping
-        if (map.folderListing) {
-            if(!map.folderListing.path || !map.folderListing.layout){
-                throw new Error(`Folder listing for "${map.collection}" requires a "path" property and "layout" property`);
-            }
-            const folderListing = map.folderListing;
-            const folderCollection = `${map.collection}Folders`;
-            console.debug("  Setting up folders for this collection");
-
-            eleventyConfig.addCollection(folderCollection, (collectionApi) => {
-                const resources = collectionApi.getAll().filter((item) => {
-                    const inputPath = item.inputPath.replace(/\\/g, "/");
-                    return inputPath.startsWith(`./content/${map.source}/`);
-                });
-
-                return buildFolderPages(resources, folderListing);
-            });
-            console.debug("      - Added a folder collection: ", folderCollection);
-
-            eleventyConfig.addTemplate(
-                `${folderListing.path.replace(/^\/+|\/+$/g, "")}/index.11ty.js`,
-                createFolderListingsTemplate({
-                    layout: folderListing.layout,
-                    collection: folderCollection,
-                    metadata: folderListing.folders
-                })
-            );
-            console.debug("      - Added a folder template to go with");
+            console.debug("      - Added group listing template at", groupConfig.path);
         }
 
         // Manage main listing if specified in the mapping

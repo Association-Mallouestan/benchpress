@@ -8,7 +8,7 @@ Benchpress preloads site configuration from `config/` (watched automatically dur
 
 Benchpress configuration option names use camelCase exclusively; old kebab-case option names are rejected with an error. This applies to `config/main.yml`, mapping options, cache settings, and component options. User-defined content fields—including fields in `data/` and `config/virtual.yml`—are data, not Benchpress option names, and retain their original names.
 
-For example, rename `site-url` to `siteUrl`, `base-path` to `basePath`, `date-timezone` to `dateTimezone`, `404-page` to `pageNotFound`, `front-caching` to `frontCaching`, `collection-views` to `collectionViews`, `date-split` to `dateSplit`, `tag-listing` to `tagListing`, `folder-listing` to `folderListing`, `passthrough-copy` to `passthroughCopy`, and `index-as-root` to `indexAsRoot`. Nested options follow the same convention (`anteListing`, `postListing`, `cachePrefix`, `sitemapPageLimit`, `defaultSeconds`, and `imagesSeconds`).
+For example, rename `site-url` to `siteUrl`, `base-path` to `basePath`, `date-timezone` to `dateTimezone`, `404-page` to `pageNotFound`, `front-caching` to `frontCaching`, `collection-views` to `collectionViews`, `date-split` to `dateSplit`, `group-by` to `groupBy`, `passthrough-copy` to `passthroughCopy`, and `index-as-root` to `indexAsRoot`. Nested options follow the same convention (`anteListing`, `postListing`, `cachePrefix`, `sitemapPageLimit`, `defaultSeconds`, and `imagesSeconds`).
 
 ```text
 config/
@@ -93,22 +93,43 @@ listing:
   pagination:
     size: 12
 
-tagListing:
-  path: t
-  layout: tag-list
+groupBy:
   tags:
-    technique:
-      title: Technical resources
-      description: Guides and notes.
-      hue: 120           # Optional number from 0 to 360
-
-folderListing:
-  path: f
-  layout: folder-list
+    path: t
+    layout: tag-list
+    # sortBy defaults to the mapping's sortBy, or "date" if omitted
+    # sortOrder defaults to the mapping's sortOrder, or "desc" when defaulting to "date"
+    metadata:
+      technique:
+        title: Technical resources
+        description: Guides and notes.
+        hue: 120           # Optional number from 0 to 360
   folders:
-    intro:
-      title: Introduction
+    path: f
+    layout: folder-list
+    sortBy: order          # Optional per-group sort field (supports numbers, dates, strings)
+    sortOrder: asc         # "asc" or "desc"
+    metadata:
+      intro:
+        title: Introduction
 ```
+
+### Grouping (`groupBy`)
+
+Use `groupBy` to group a collection by **any** front matter field (single string or list of strings, e.g. `tags`, `folders`, `authors`, `categories`). Each entry `<key>` creates:
+
+- A derived collection `<collection><Key>` (e.g. `articlesTags`, `articlesFolders`, `articlesAuthors`) containing `{ name, slug, key, url, metadata, items }`.
+- Virtual archive pages at `/<path>/<slug>/` rendered with `layouts/<layout>.pug` and exposed as `groupPage`.
+- Per-item membership and prev/next navigation data exposed as `groupData.<key>` (array of `{ name, slug, key, url, count, items, currentIndex, previous, next, metadata }`).
+- Automatic inclusion in `sitemap.xml`.
+
+Sorting rules for items inside each group:
+- `sortBy`: `groupBy.<key>.sortBy` → mapping `sortBy` → `"date"`.
+- `sortOrder`: `groupBy.<key>.sortOrder` → `"asc"` (when overriding `sortBy`) → mapping `sortOrder` → `"desc"` when defaulting to `"date"` (else `"asc"`).
+
+Legacy `tagListing` and `folderListing` mapping keys have been replaced by `groupBy`.
+
+```yaml
 
 ### Collection views
 
@@ -142,7 +163,7 @@ output: true
 destination: assets/images
 ```
 
-Passthrough mappings cannot be combined with rendering fields (`permalink`, `layout`, `collection`, `listing`, `dateSplit`, `collectionViews`, `tagListing`, `folderListing`, `sortBy`, `sortOrder`, `indexAsRoot`).
+Passthrough mappings cannot be combined with rendering fields (`permalink`, `layout`, `collection`, `listing`, `dateSplit`, `collectionViews`, `groupBy`, `sortBy`, `sortOrder`, `indexAsRoot`).
 
 ---
 
